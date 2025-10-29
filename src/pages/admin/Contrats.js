@@ -34,6 +34,19 @@ export default function Contrats() {
     totalExpirant: 0
   });
 
+  // États pour le renouvellement
+  const [showRenewModal, setShowRenewModal] = useState(false);
+  const [selectedContratForRenew, setSelectedContratForRenew] = useState(null);
+  const [renewForm, setRenewForm] = useState({
+    dateDebut: "",
+    dateFin: "",
+    typeContrat: "CDD",
+    salaire: "",
+    poste: "",
+    service: "",
+    raisonRenouvellement: "Renouvellement standard"
+  });
+
   const [form, setForm] = useState({
     user: "",
     typeContrat: "CDI",
@@ -145,7 +158,7 @@ export default function Contrats() {
     }
   };
 
-  // Fonctions de filtrage et pagination
+  // 🔥 FONCTION DE FILTRAGE CORRECTE POUR TOUTES LES CATÉGORIES
   const getFilteredContrats = () => {
     let filtered = contrats.filter(contrat => {
       const matchesSearch = 
@@ -165,14 +178,41 @@ export default function Contrats() {
       return matchesSearch && matchesType && matchesStatut && matchesService;
     });
 
+    // Appliquer les filtres par onglet
     if (activeTab === 'actifs') {
-      filtered = filtered.filter(contrat => 
-        contrat.statut === "Actif" && (!contrat.dateFin || new Date(contrat.dateFin) > new Date())
-      );
+      // Contrats avec statut "Actif" ET date de fin non dépassée
+      filtered = filtered.filter(contrat => {
+        const estActif = contrat.statut === "Actif";
+        if (!estActif) return false;
+        
+        // Vérifier si la date de fin n'est pas dépassée (pour les CDD)
+        if (contrat.dateFin) {
+          const aujourdhui = new Date();
+          aujourdhui.setHours(0, 0, 0, 0);
+          const dateFin = new Date(contrat.dateFin);
+          dateFin.setHours(0, 0, 0, 0);
+          return dateFin >= aujourdhui;
+        }
+        
+        // CDI sans date de fin = toujours actif
+        return true;
+      });
     } else if (activeTab === 'expires') {
-      filtered = filtered.filter(contrat => 
-        contrat.dateFin && new Date(contrat.dateFin) < new Date()
-      );
+      // Contrats avec date de fin dépassée MAIS statut encore "Actif"
+      filtered = filtered.filter(contrat => {
+        if (contrat.statut !== "Actif") return false;
+        if (!contrat.dateFin) return false; // Les CDI n'expirent pas
+        
+        const aujourdhui = new Date();
+        aujourdhui.setHours(0, 0, 0, 0);
+        const dateFin = new Date(contrat.dateFin);
+        dateFin.setHours(0, 0, 0, 0);
+        
+        return dateFin < aujourdhui;
+      });
+    } else if (activeTab === 'termines') {
+      // Contrats avec statut "Terminé" (manuellement terminés ou renouvelés)
+      filtered = filtered.filter(contrat => contrat.statut === "Terminé");
     } else if (activeTab === 'cdi') {
       filtered = filtered.filter(contrat => contrat.typeContrat === "CDI");
     } else if (activeTab === 'cdd') {
@@ -180,6 +220,7 @@ export default function Contrats() {
     } else if (activeTab === 'alternance') {
       filtered = filtered.filter(contrat => contrat.typeContrat === "Alternance");
     }
+    // 'tous' - pas de filtre supplémentaire
 
     return filtered;
   };
@@ -246,40 +287,174 @@ export default function Contrats() {
   // 🔹 Charger les contrats expirants
   const fetchExpiringContrats = async () => {
     try {
-      const response = await api.get("/contrat-notifications/expiring-contrats");
+      const response = await api.get("/contrats/notifications/expiring-contrats");
       if (response.data.success) {
         setExpiringContrats(response.data.contratsExpiring);
       }
     } catch (error) {
       console.error("Erreur chargement contrats expirants:", error);
+      setExpiringContrats({
+        dans7Jours: [],
+        dans15Jours: [],
+        dans30Jours: []
+      });
     }
   };
 
   // 🔹 Charger les statistiques d'expiration
   const fetchExpirationStats = async () => {
     try {
-      const response = await api.get("/contrat-notifications/expiration-stats");
+      const response = await api.get("/contrats/notifications/expiration-stats");
       if (response.data.success) {
         setExpirationStats(response.data.stats);
       }
     } catch (error) {
       console.error("Erreur chargement statistiques:", error);
+      setExpirationStats({
+        expiresDans7Jours: 0,
+        expiresDans15Jours: 0,
+        expiresDans30Jours: 0,
+        totalExpirant: 0
+      });
     }
   };
 
   // 🔹 Forcer la vérification des notifications
   const forceCheckNotifications = async () => {
     try {
-      const response = await api.post("/contrat-notifications/check-notifications");
+      const response = await api.post("/contrats/notifications/check-notifications");
       if (response.data.success) {
         alert(response.data.message);
         fetchExpiringContrats();
         fetchExpirationStats();
+        fetchContrats();
       }
     } catch (error) {
       console.error("Erreur vérification notifications:", error);
+      alert("Erreur lors de la vérification des notifications");
     }
   };
+
+  // 🔥 Renouveler depuis les alertes
+  const handleOpenRenewFromAlert = async (contratAlert) => {
+    try {
+      const contratComplet = contrats.find(c => c._id === contratAlert.contratId);
+      
+      if (!contratComplet) {
+        alert("Contrat non trouvé dans la liste principale");
+        return;
+      }
+
+      const response = await api.get(`/contrats/${contratAlert.contratId}/verifier-renouvellement`);
+      
+      if (response.data.success && response.data.peutRenouveler) {
+        setSelectedContratForRenew(contratComplet);
+        
+        const dateFin = new Date(contratAlert.dateFin);
+        const dateDebutRenouvellement = new Date(dateFin);
+        dateDebutRenouvellement.setDate(dateFin.getDate() + 1);
+        
+        const dateDebutOriginal = new Date(contratComplet.dateDebut);
+        const dureeContrat = dateFin - dateDebutOriginal;
+        const dateFinRenouvellement = new Date(dateDebutRenouvellement);
+        dateFinRenouvellement.setTime(dateDebutRenouvellement.getTime() + dureeContrat);
+
+        setRenewForm({
+          dateDebut: dateDebutRenouvellement.toISOString().split('T')[0],
+          dateFin: dateFinRenouvellement.toISOString().split('T')[0],
+          typeContrat: contratAlert.typeContrat,
+          salaire: contratAlert.salaire || "",
+          poste: contratAlert.poste || "",
+          service: contratComplet.service?._id || contratComplet.service || "",
+          raisonRenouvellement: `Renouvellement automatique - Contrat expirant dans ${contratAlert.joursRestants} jours`
+        });
+        
+        setShowRenewModal(true);
+        setShowExpiringModal(false);
+      } else {
+        alert(`Ce contrat ne peut pas être renouvelé: ${response.data.raison}`);
+      }
+    } catch (error) {
+      console.error("Erreur vérification renouvellement depuis alerte:", error);
+      alert("Erreur lors de la vérification du renouvellement");
+    }
+  };
+
+  // 🔥 Soumettre le renouvellement
+  const handleRenewSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!selectedContratForRenew) return;
+
+    try {
+      const response = await api.post(
+        `/contrats/${selectedContratForRenew._id}/renouveler`, 
+        renewForm
+      );
+
+      if (response.data.success) {
+        alert("Contrat renouvelé avec succès !");
+        setShowRenewModal(false);
+        setSelectedContratForRenew(null);
+        
+        fetchContrats();
+        fetchExpiringContrats();
+        fetchExpirationStats();
+      }
+    } catch (error) {
+      console.error("Erreur renouvellement:", error);
+      alert(error.response?.data?.message || "Erreur lors du renouvellement");
+    }
+  };
+
+  // 🔥 Gérer les changements dans le formulaire de renouvellement
+  const handleRenewInputChange = (e) => {
+    const { name, value } = e.target;
+    setRenewForm(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  // 🔥 FONCTION DE STATISTIQUES CORRECTE
+  const getStats = () => {
+    const total = contrats.length;
+    
+    // Contrats actifs (statut Actif ET date non dépassée)
+    const actifs = contrats.filter(contrat => {
+      if (contrat.statut !== "Actif") return false;
+      if (contrat.dateFin) {
+        const aujourdhui = new Date();
+        aujourdhui.setHours(0, 0, 0, 0);
+        const dateFin = new Date(contrat.dateFin);
+        dateFin.setHours(0, 0, 0, 0);
+        return dateFin >= aujourdhui;
+      }
+      return true; // CDI sans date de fin
+    }).length;
+    
+    // Contrats expirés (statut Actif MAIS date dépassée)
+    const expires = contrats.filter(contrat => {
+      if (contrat.statut !== "Actif") return false;
+      if (!contrat.dateFin) return false;
+      const aujourdhui = new Date();
+      aujourdhui.setHours(0, 0, 0, 0);
+      const dateFin = new Date(contrat.dateFin);
+      dateFin.setHours(0, 0, 0, 0);
+      return dateFin < aujourdhui;
+    }).length;
+    
+    // Contrats terminés (statut Terminé)
+    const termines = contrats.filter(c => c.statut === "Terminé").length;
+    
+    const cdi = contrats.filter(c => c.typeContrat === "CDI").length;
+    const cdd = contrats.filter(c => c.typeContrat === "CDD").length;
+    const alternance = contrats.filter(c => c.typeContrat === "Alternance").length;
+
+    return { total, actifs, expires, termines, cdi, cdd, alternance };
+  };
+
+  const stats = getStats();
 
   // Obtenir les postes disponibles pour un service
   const getPostesByService = (serviceId) => {
@@ -525,23 +700,19 @@ export default function Contrats() {
   };
 
   const getStatutColor = (statut, dateFin) => {
-    if (statut !== "Actif") return statut;
+    if (statut === "Terminé") return "Terminé";
+    if (statut === "Suspendu") return "Suspendu";
+    if (statut === "Résilié") return "Résilié";
     
-    if (dateFin && new Date(dateFin) < new Date()) {
-      return "Expiré";
+    // Pour les contrats "Actifs", vérifier s'ils sont expirés
+    if (statut === "Actif") {
+      if (dateFin && new Date(dateFin) < new Date()) {
+        return "Expiré";
+      }
+      return "Actif";
     }
+    
     return statut;
-  };
-
-  const getStats = () => {
-    const total = contrats.length;
-    const actifs = contrats.filter(c => c.statut === "Actif" && (!c.dateFin || new Date(c.dateFin) > new Date())).length;
-    const expires = contrats.filter(c => c.dateFin && new Date(c.dateFin) < new Date()).length;
-    const cdi = contrats.filter(c => c.typeContrat === "CDI").length;
-    const cdd = contrats.filter(c => c.typeContrat === "CDD").length;
-    const alternance = contrats.filter(c => c.typeContrat === "Alternance").length;
-
-    return { total, actifs, expires, cdi, cdd, alternance };
   };
 
   // Navigation des pages
@@ -560,8 +731,6 @@ export default function Contrats() {
   const handlePageChange = (pageNumber) => {
     setCurrentPage(pageNumber);
   };
-
-  const stats = getStats();
 
   if (error) {
     return (
@@ -835,6 +1004,139 @@ export default function Contrats() {
         </div>
       )}
 
+      {/* MODAL DE RENOUVELLEMENT */}
+      {showRenewModal && selectedContratForRenew && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl">
+            <div className="bg-blue-500 text-white px-6 py-4">
+              <div className="flex justify-between items-center">
+                <h2 className="text-xl font-semibold flex items-center gap-2">
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                  </svg>
+                  Renouveler le contrat
+                </h2>
+                <button
+                  onClick={() => setShowRenewModal(false)}
+                  className="text-white hover:text-blue-200"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+              <p className="text-blue-100 text-sm mt-1">
+                Renouvellement du contrat de {selectedContratForRenew.user?.nom} {selectedContratForRenew.user?.prenom}
+                {renewForm.raisonRenouvellement?.includes("expirant") && (
+                  <span className="ml-2 bg-orange-500 text-white px-2 py-1 rounded text-xs">
+                    🔔 Contrat expirant
+                  </span>
+                )}
+              </p>
+            </div>
+
+            <div className="p-6">
+              <form onSubmit={handleRenewSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Date de début *
+                    </label>
+                    <input
+                      type="date"
+                      name="dateDebut"
+                      value={renewForm.dateDebut}
+                      onChange={handleRenewInputChange}
+                      required
+                      min={new Date().toISOString().split('T')[0]}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Date de fin {renewForm.typeContrat === "CDD" ? "*" : ""}
+                    </label>
+                    <input
+                      type="date"
+                      name="dateFin"
+                      value={renewForm.dateFin}
+                      onChange={handleRenewInputChange}
+                      required={renewForm.typeContrat === "CDD"}
+                      min={renewForm.dateDebut}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Type de contrat *
+                    </label>
+                    <select
+                      name="typeContrat"
+                      value={renewForm.typeContrat}
+                      onChange={handleRenewInputChange}
+                      required
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="CDD">CDD</option>
+                      <option value="CDI">CDI</option>
+                      <option value="Alternance">Alternance</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Salaire (MGA) *
+                    </label>
+                    <input
+                      type="number"
+                      name="salaire"
+                      value={renewForm.salaire}
+                      onChange={handleRenewInputChange}
+                      required
+                      min="0"
+                      step="0.01"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Raison du renouvellement
+                  </label>
+                  <textarea
+                    name="raisonRenouvellement"
+                    value={renewForm.raisonRenouvellement}
+                    onChange={handleRenewInputChange}
+                    rows="3"
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="Décrivez la raison du renouvellement..."
+                  />
+                </div>
+
+                <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+                  <button
+                    type="button"
+                    onClick={() => setShowRenewModal(false)}
+                    className="px-6 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors font-medium"
+                  >
+                    Annuler
+                  </button>
+                  <button
+                    type="submit"
+                    className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors font-medium"
+                  >
+                    Renouveler le contrat
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* MODAL ALERTES CONTRATS EXPIRANTS */}
       {showExpiringModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
@@ -847,7 +1149,7 @@ export default function Contrats() {
                     Alertes - Contrats arrivant à expiration
                   </h3>
                   <p className="text-orange-100 text-sm">
-                    Surveillance automatique des contrats arrivant à expiration
+                    Surveillance automatique des contrats arrivant à expiration - Renouvelez les contrats directement depuis ici
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -913,6 +1215,7 @@ export default function Contrats() {
                               <th className="px-3 py-2 text-left text-red-800">Employé</th>
                               <th className="px-3 py-2 text-left text-red-800">Contrat</th>
                               <th className="px-3 py-2 text-left text-red-800">Service</th>
+                              <th className="px-3 py-2 text-left text-red-800">Poste</th>
                               <th className="px-3 py-2 text-left text-red-800">Expire le</th>
                               <th className="px-3 py-2 text-left text-red-800">Jours restants</th>
                               <th className="px-3 py-2 text-left text-red-800">Actions</th>
@@ -931,6 +1234,7 @@ export default function Contrats() {
                                   </span>
                                 </td>
                                 <td className="px-3 py-2">{contrat.service}</td>
+                                <td className="px-3 py-2">{contrat.poste}</td>
                                 <td className="px-3 py-2 font-medium text-red-600">
                                   {new Date(contrat.dateFin).toLocaleDateString('fr-FR')}
                                 </td>
@@ -940,23 +1244,23 @@ export default function Contrats() {
                                   </span>
                                 </td>
                                 <td className="px-3 py-2">
-                                  <button
-                                    onClick={() => downloadContratPDF(contrat.contratId)}
-                                    className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs mr-2 flex items-center gap-1"
-                                  >
-                                    {getIcon('📄')}
-                                    PDF
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      const foundContrat = contrats.find(c => c._id === contrat.contratId);
-                                      if (foundContrat) handleEdit(foundContrat);
-                                    }}
-                                    className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
-                                  >
-                                    {getIcon('✏️')}
-                                    Modifier
-                                  </button>
+                                  <div className="flex gap-1 flex-wrap">
+                                    <button
+                                      onClick={() => handleOpenRenewFromAlert(contrat)}
+                                      className="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
+                                      title="Renouveler le contrat"
+                                    >
+                                      {getIcon('🔄')}
+                                      Renouveler
+                                    </button>
+                                    <button
+                                      onClick={() => downloadContratPDF(contrat.contratId)}
+                                      className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
+                                    >
+                                      {getIcon('📄')}
+                                      PDF
+                                    </button>
+                                  </div>
                                 </td>
                               </tr>
                             ))}
@@ -984,6 +1288,7 @@ export default function Contrats() {
                               <th className="px-3 py-2 text-left text-orange-800">Employé</th>
                               <th className="px-3 py-2 text-left text-orange-800">Contrat</th>
                               <th className="px-3 py-2 text-left text-orange-800">Service</th>
+                              <th className="px-3 py-2 text-left text-orange-800">Poste</th>
                               <th className="px-3 py-2 text-left text-orange-800">Expire le</th>
                               <th className="px-3 py-2 text-left text-orange-800">Jours restants</th>
                               <th className="px-3 py-2 text-left text-orange-800">Actions</th>
@@ -1002,6 +1307,7 @@ export default function Contrats() {
                                   </span>
                                 </td>
                                 <td className="px-3 py-2">{contrat.service}</td>
+                                <td className="px-3 py-2">{contrat.poste}</td>
                                 <td className="px-3 py-2 font-medium text-orange-600">
                                   {new Date(contrat.dateFin).toLocaleDateString('fr-FR')}
                                 </td>
@@ -1011,23 +1317,23 @@ export default function Contrats() {
                                   </span>
                                 </td>
                                 <td className="px-3 py-2">
-                                  <button
-                                    onClick={() => downloadContratPDF(contrat.contratId)}
-                                    className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs mr-2 flex items-center gap-1"
-                                  >
-                                    {getIcon('📄')}
-                                    PDF
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      const foundContrat = contrats.find(c => c._id === contrat.contratId);
-                                      if (foundContrat) handleEdit(foundContrat);
-                                    }}
-                                    className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
-                                  >
-                                    {getIcon('✏️')}
-                                    Modifier
-                                  </button>
+                                  <div className="flex gap-1 flex-wrap">
+                                    <button
+                                      onClick={() => handleOpenRenewFromAlert(contrat)}
+                                      className="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
+                                      title="Renouveler le contrat"
+                                    >
+                                      {getIcon('🔄')}
+                                      Renouveler
+                                    </button>
+                                    <button
+                                      onClick={() => downloadContratPDF(contrat.contratId)}
+                                      className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
+                                    >
+                                      {getIcon('📄')}
+                                      PDF
+                                    </button>
+                                  </div>
                                 </td>
                               </tr>
                             ))}
@@ -1055,6 +1361,7 @@ export default function Contrats() {
                               <th className="px-3 py-2 text-left text-yellow-800">Employé</th>
                               <th className="px-3 py-2 text-left text-yellow-800">Contrat</th>
                               <th className="px-3 py-2 text-left text-yellow-800">Service</th>
+                              <th className="px-3 py-2 text-left text-yellow-800">Poste</th>
                               <th className="px-3 py-2 text-left text-yellow-800">Expire le</th>
                               <th className="px-3 py-2 text-left text-yellow-800">Jours restants</th>
                               <th className="px-3 py-2 text-left text-yellow-800">Actions</th>
@@ -1073,6 +1380,7 @@ export default function Contrats() {
                                   </span>
                                 </td>
                                 <td className="px-3 py-2">{contrat.service}</td>
+                                <td className="px-3 py-2">{contrat.poste}</td>
                                 <td className="px-3 py-2 font-medium text-yellow-600">
                                   {new Date(contrat.dateFin).toLocaleDateString('fr-FR')}
                                 </td>
@@ -1082,23 +1390,23 @@ export default function Contrats() {
                                   </span>
                                 </td>
                                 <td className="px-3 py-2">
-                                  <button
-                                    onClick={() => downloadContratPDF(contrat.contratId)}
-                                    className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs mr-2 flex items-center gap-1"
-                                  >
-                                    {getIcon('📄')}
-                                    PDF
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      const foundContrat = contrats.find(c => c._id === contrat.contratId);
-                                      if (foundContrat) handleEdit(foundContrat);
-                                    }}
-                                    className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
-                                  >
-                                    {getIcon('✏️')}
-                                    Modifier
-                                  </button>
+                                  <div className="flex gap-1 flex-wrap">
+                                    <button
+                                      onClick={() => handleOpenRenewFromAlert(contrat)}
+                                      className="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
+                                      title="Renouveler le contrat"
+                                    >
+                                      {getIcon('🔄')}
+                                      Renouveler
+                                    </button>
+                                    <button
+                                      onClick={() => downloadContratPDF(contrat.contratId)}
+                                      className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
+                                    >
+                                      {getIcon('📄')}
+                                      PDF
+                                    </button>
+                                  </div>
                                 </td>
                               </tr>
                             ))}
@@ -1129,6 +1437,7 @@ export default function Contrats() {
             { id: 'tous', label: 'Tous les contrats', count: stats.total },
             { id: 'actifs', label: 'Contrats actifs', count: stats.actifs },
             { id: 'expires', label: 'Contrats expirés', count: stats.expires },
+            { id: 'termines', label: 'Contrats terminés', count: stats.termines },
             { id: 'cdi', label: 'CDI', count: stats.cdi },
             { id: 'cdd', label: 'CDD', count: stats.cdd },
             { id: 'alternance', label: 'Alternance', count: stats.alternance },
@@ -1219,7 +1528,7 @@ export default function Contrats() {
               {filters.typeContrat && ` Type: ${filters.typeContrat}`}
               {filters.statut && ` Statut: ${filters.statut}`}
               {filters.service && ` Service: ${services.find(s => s._id === filters.service)?.nomService}`}
-              {activeTab !== 'tous' && ` Onglet: ${activeTab === 'actifs' ? 'Contrats actifs' : activeTab === 'expires' ? 'Contrats expirés' : activeTab === 'cdi' ? 'CDI' : activeTab === 'cdd' ? 'CDD' : 'Alternance'}`}
+              {activeTab !== 'tous' && ` Onglet: ${activeTab === 'actifs' ? 'Contrats actifs' : activeTab === 'expires' ? 'Contrats expirés' : activeTab === 'termines' ? 'Contrats terminés' : activeTab === 'cdi' ? 'CDI' : activeTab === 'cdd' ? 'CDD' : 'Alternance'}`}
             </div>
           </div>
         )}
@@ -1402,6 +1711,7 @@ export default function Contrats() {
                       
                       <td className="px-4 py-3">
                         <div className="flex gap-1 justify-center">
+                          {/* SUPPRIMÉ: Bouton Renouveler dans le tableau principal */}
                           <button
                             onClick={() => downloadContratPDF(contrat._id)}
                             className="bg-green-100 hover:bg-green-200 text-green-700 px-2 py-1 rounded text-xs flex items-center gap-1 transition-colors border border-green-300"
@@ -1436,7 +1746,7 @@ export default function Contrats() {
       </div>
 
       {/* Statistiques */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 mt-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-4 mt-6">
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
             {getIcon('📊')}
@@ -1450,23 +1760,31 @@ export default function Contrats() {
             {getIcon('✅')}
             Contrats actifs
           </div>
-          <div className="text-2xl font-bold text-gray-800">{stats.actifs}</div>
+          <div className="text-2xl font-bold text-green-600">{stats.actifs}</div>
         </div>
         
+        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+          <div className="text-sm text-gray-600 flex items-center gap-2">
+            {getIcon('🔴')}
+            Contrats expirés
+          </div>
+          <div className="text-2xl font-bold text-red-600">{stats.expires}</div>
+        </div>
+        
+        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+          <div className="text-sm text-gray-600 flex items-center gap-2">
+            {getIcon('⚫')}
+            Contrats terminés
+          </div>
+          <div className="text-2xl font-bold text-gray-600">{stats.termines}</div>
+        </div>
+
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
             {getIcon('📝')}
             CDI
           </div>
-          <div className="text-2xl font-bold text-gray-800">{stats.cdi}</div>
-        </div>
-        
-        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
-          <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('⏰')}
-            Contrats expirés
-          </div>
-          <div className="text-2xl font-bold text-gray-800">{stats.expires}</div>
+          <div className="text-2xl font-bold text-gray-600">{stats.cdi}</div>
         </div>
 
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
@@ -1474,7 +1792,7 @@ export default function Contrats() {
             {getIcon('📑')}
             CDD
           </div>
-          <div className="text-2xl font-bold text-gray-800">{stats.cdd}</div>
+          <div className="text-2xl font-bold text-gray-600">{stats.cdd}</div>
         </div>
 
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
@@ -1482,7 +1800,7 @@ export default function Contrats() {
             {getIcon('🎓')}
             Alternance
           </div>
-          <div className="text-2xl font-bold text-gray-800">{stats.alternance}</div>
+          <div className="text-2xl font-bold text-gray-600">{stats.alternance}</div>
         </div>
       </div>
     </div>

@@ -395,7 +395,7 @@ export default function MonStage() {
         </div>
 
         {/* Actions */}
-        <div className="bg-white rounded-lg shadow-sm p-6">
+        {/* <div className="bg-white rounded-lg shadow-sm p-6">
           <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
             <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
               <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -439,7 +439,7 @@ export default function MonStage() {
               Évaluations
             </button>
           </div>
-        </div>
+        </div> */}
 
         {/* Informations de confirmation */}
         {stage.confirmationEncadreur?.dateConfirmation && (

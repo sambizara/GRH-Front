@@ -25,6 +25,7 @@ import Stages from "./pages/admin/Stage";
 import ProfilSalarie from "./pages/salarie/Profil";
 import MesConges from "./pages/salarie/MesConges";
 import MesStagesEncadres from "./pages/salarie/MesStagesEncadres";
+import RapportsEncadres from "./pages/salarie/RapportsEncadres";
 import MesAttestations from "./pages/salarie/MesAttestations";
 import MesContrats from "./pages/salarie/MesContrats";
 
@@ -75,6 +76,7 @@ function App() {
             <Route path="profil" element={<ProfilSalarie />} />
             <Route path="conges" element={<MesConges />} />
             <Route path="messtagesencadres" element={<MesStagesEncadres />} />
+            <Route path="rapportsEncadres" element={<RapportsEncadres />} />
             <Route path="attestations" element={<MesAttestations />} />
             <Route path="contrats" element={<MesContrats />} />
           </Route>

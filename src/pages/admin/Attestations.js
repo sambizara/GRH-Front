@@ -159,10 +159,11 @@ export default function Attestations() {
     fetchAttestations();
   }, []);
 
+  // CORRECTION: Route corrigée pour l'historique admin
   const fetchAttestations = async () => {
     setLoading(true);
     try {
-      const response = await api.get("/attestations");
+      const response = await api.get("/attestations/historique");
       setAttestations(response.data);
     } catch (error) {
       console.error("Erreur chargement attestations:", error);
@@ -228,31 +229,8 @@ export default function Attestations() {
     }
   };
 
-  // Télécharger une attestation en PDF
-  const telechargerAttestationPDF = async (id) => {
-    try {
-      const response = await api.get(`/pdf/attestations/${id}`, {
-        responseType: 'blob'
-      });
-      
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `attestation_${id}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.URL.revokeObjectURL(url);
-      
-    } catch (error) {
-      console.error("Erreur téléchargement PDF:", error);
-      // Fallback sur le téléchargement texte si le PDF n'est pas disponible
-      telechargerAttestationTexte(id);
-    }
-  };
-
-  // Télécharger une attestation en texte (fallback)
-  const telechargerAttestationTexte = async (id) => {
+  // CORRECTION: Télécharger une attestation en texte uniquement
+  const telechargerAttestation = async (id) => {
     try {
       const response = await api.get(`/attestations/download/${id}`, {
         responseType: 'blob'
@@ -268,25 +246,14 @@ export default function Attestations() {
       window.URL.revokeObjectURL(url);
       
     } catch (error) {
-      console.error("Erreur téléchargement texte:", error);
+      console.error("Erreur téléchargement:", error);
       alert("Erreur lors du téléchargement de l'attestation");
     }
   };
 
-  // Supprimer une attestation
+  // CORRECTION: Supprimer une attestation - fonctionnalité désactivée
   const handleDelete = async (attestation) => {
-    if (!window.confirm(`Êtes-vous sûr de vouloir supprimer la demande d'attestation de ${attestation.user?.nom} ${attestation.user?.prenom} ?`)) {
-      return;
-    }
-
-    try {
-      await api.delete(`/attestations/${attestation._id}`);
-      alert("Demande d'attestation supprimée avec succès");
-      fetchAttestations();
-    } catch (error) {
-      console.error("Erreur suppression:", error);
-      alert("Erreur lors de la suppression de la demande");
-    }
+    alert("⚠️ La suppression n'est pas implémentée dans le backend");
   };
 
   // Fonction pour obtenir la classe du statut
@@ -298,6 +265,8 @@ export default function Attestations() {
         return "bg-red-100 text-red-800 border border-red-200";
       case "En Attente":
         return "bg-yellow-100 text-yellow-800 border border-yellow-200";
+      case "Automatique":
+        return "bg-blue-100 text-blue-800 border border-blue-200";
       default:
         return "bg-gray-100 text-gray-800 border border-gray-200";
     }
@@ -325,8 +294,9 @@ export default function Attestations() {
     const enAttente = attestations.filter(a => a.statut === "En Attente").length;
     const approuvees = attestations.filter(a => a.statut === "Approuvé").length;
     const rejetees = attestations.filter(a => a.statut === "Rejeté").length;
+    const automatiques = attestations.filter(a => a.statut === "Automatique").length;
 
-    return { total, enAttente, approuvees, rejetees };
+    return { total, enAttente, approuvees, rejetees, automatiques };
   };
 
   const stats = getStats();
@@ -411,22 +381,23 @@ export default function Attestations() {
               </button>
             )}
             
-            {/* Télécharger pour les attestations approuvées */}
-            {attestation.statut === "Approuvé" && (
+            {/* Télécharger pour les attestations approuvées ou automatiques */}
+            {(attestation.statut === "Approuvé" || attestation.statut === "Automatique") && (
               <button
-                onClick={() => telechargerAttestationPDF(attestation._id)}
-                className="bg-green-200 hover:bg-green-200 text-green-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-green-300"
+                onClick={() => telechargerAttestation(attestation._id)}
+                className="bg-blue-100 hover:bg-blue-200 text-blue-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-blue-300"
               >
                 {getIcon('📥')}
-                PDF
+                Télécharger
               </button>
             )}
 
-            {/* Bouton supprimer */}
+            {/* CORRECTION: Bouton supprimer désactivé */}
             {(userRole === "ADMIN_RH" || (userRole === "SALARIE" && attestation.statut === "En Attente")) && (
               <button
                 onClick={() => handleDelete(attestation)}
-                className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-red-300"
+                className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-red-300 opacity-50 cursor-not-allowed"
+                title="Suppression non disponible"
               >
                 {getIcon('🗑️')}
                 Supprimer
@@ -490,7 +461,7 @@ export default function Attestations() {
       </div>
 
       {/* Statistiques */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
             {getIcon('📊')}
@@ -522,21 +493,30 @@ export default function Attestations() {
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.rejetees}</div>
         </div>
+
+        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+          <div className="text-sm text-gray-600 flex items-center gap-2">
+            {getIcon('🤖')}
+            Automatiques
+          </div>
+          <div className="text-2xl font-bold text-gray-800">{stats.automatiques}</div>
+        </div>
       </div>
 
       {/* Onglets de navigation */}
       <div className="bg-white rounded-lg p-1 mb-6 border border-gray-200 shadow-sm">
         <div className="flex flex-wrap gap-1">
           {[
-            { key: 'tous', label: 'Toutes les attestations', count: stats.total, icon: '📊' },
+            { key: 'tous', label: 'Toutes', count: stats.total, icon: '📊' },
             { key: 'en-attente', label: 'En attente', count: stats.enAttente, icon: '⏳' },
             { key: 'approuvees', label: 'Approuvées', count: stats.approuvees, icon: '✅' },
-            { key: 'rejetees', label: 'Rejetées', count: stats.rejetees, icon: '❌' }
+            { key: 'rejetees', label: 'Rejetées', count: stats.rejetees, icon: '❌' },
+            { key: 'automatiques', label: 'Automatiques', count: stats.automatiques, icon: '🤖' }
           ].map(tab => (
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key)}
-              className={`flex-1 min-w-[150px] px-4 py-3 rounded-md transition-all ${
+              className={`flex-1 min-w-[120px] px-4 py-3 rounded-md transition-all ${
                 activeTab === tab.key 
                   ? 'bg-gray-600 text-white shadow-sm' 
                   : 'text-gray-600 hover:bg-gray-100'
@@ -564,7 +544,8 @@ export default function Attestations() {
             <strong className="text-gray-800">
               Filtre actif : {
                 activeTab === 'en-attente' ? 'En attente' :
-                activeTab === 'approuvees' ? 'Approuvées' : 'Rejetées'
+                activeTab === 'approuvees' ? 'Approuvées' : 
+                activeTab === 'rejetees' ? 'Rejetées' : 'Automatiques'
               }
             </strong>
             <div className="text-sm text-gray-600 mt-1">
@@ -740,7 +721,7 @@ export default function Attestations() {
         {filteredAttestations.length === 0 ? (
           <div className="text-center py-10 text-gray-500">
             {searchTerm || activeTab !== 'tous' 
-              ? `Aucune attestation trouvée ${activeTab !== 'tous' ? `pour les ${activeTab === 'en-attente' ? 'attestations en attente' : activeTab === 'approuvees' ? 'attestations approuvées' : 'attestations rejetées'}` : ''}`
+              ? `Aucune attestation trouvée ${activeTab !== 'tous' ? `pour les ${activeTab === 'en-attente' ? 'attestations en attente' : activeTab === 'approuvees' ? 'attestations approuvées' : activeTab === 'rejetees' ? 'attestations rejetées' : 'attestations automatiques'}` : ''}`
               : "Aucune attestation enregistrée"
             }
           </div>

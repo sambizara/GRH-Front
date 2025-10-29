@@ -57,6 +57,12 @@ export default function MesAttestations() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
           </svg>
         );
+      case '📥': // Télécharger
+        return (
+          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        );
       case '◀': // Précédent
         return (
           <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -74,15 +80,15 @@ export default function MesAttestations() {
     }
   };
 
-  // Récupérer les attestations du salarié
+  // CORRECTION: Structure de réponse corrigée
   const fetchAttestations = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
       
       const response = await api.get("/attestations/mes-attestations");
-      setAttestations(response.data.attestations || []);
-      console.log("📊 Mes attestations chargées:", response.data.attestations?.length || 0);
+      setAttestations(response.data || []);
+      console.log("📊 Mes attestations chargées:", response.data?.length || 0);
       
     } catch (err) {
       console.error("❌ Erreur chargement attestations:", err);
@@ -114,6 +120,28 @@ export default function MesAttestations() {
     }
   };
 
+  // CORRECTION: Fonction de téléchargement ajoutée
+  const telechargerAttestation = async (id) => {
+    try {
+      const response = await api.get(`/attestations/download/${id}`, {
+        responseType: 'blob'
+      });
+      
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `attestation_${id}.txt`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      
+    } catch (error) {
+      console.error("Erreur téléchargement:", error);
+      alert("Erreur lors du téléchargement de l'attestation");
+    }
+  };
+
   // Soumettre la demande
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -140,6 +168,7 @@ export default function MesAttestations() {
       case 'Approuvé': return 'bg-green-100 text-green-800 border border-green-200';
       case 'Rejeté': return 'bg-red-100 text-red-800 border border-red-200';
       case 'En Attente': return 'bg-yellow-100 text-yellow-800 border border-yellow-200';
+      case 'Automatique': return 'bg-blue-100 text-blue-800 border border-blue-200';
       default: return 'bg-gray-100 text-gray-800 border border-gray-200';
     }
   };
@@ -148,6 +177,7 @@ export default function MesAttestations() {
     switch(type) {
       case 'Travail': return 'bg-blue-100 text-blue-800 border border-blue-200';
       case 'Salaire': return 'bg-green-100 text-green-800 border border-green-200';
+      case 'Stage': return 'bg-purple-100 text-purple-800 border border-purple-200';
       case 'Autre': return 'bg-gray-100 text-gray-800 border border-gray-200';
       default: return 'bg-gray-100 text-gray-800 border border-gray-200';
     }
@@ -186,7 +216,9 @@ export default function MesAttestations() {
               }}
               className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg transition-colors flex items-center gap-2 mx-auto"
             >
-              {getIcon('🔄')}
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
               Réessayer
             </button>
           </div>
@@ -292,7 +324,9 @@ export default function MesAttestations() {
                 }}
                 className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-red-300"
               >
-                {getIcon('🔄')}
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
                 Annuler
               </button>
             </div>
@@ -383,6 +417,7 @@ export default function MesAttestations() {
                       <th className="px-4 py-3 text-left text-sm font-semibold">Date demande</th>
                       <th className="px-4 py-3 text-center text-sm font-semibold">Statut</th>
                       <th className="px-4 py-3 text-left text-sm font-semibold">Contenu</th>
+                      <th className="px-4 py-3 text-center text-sm font-semibold">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -414,6 +449,19 @@ export default function MesAttestations() {
                             <span className="italic text-gray-400">
                               Aucun contenu personnalisé
                             </span>
+                          )}
+                        </td>
+
+                        <td className="px-4 py-3 text-center">
+                          {/* CORRECTION: Bouton de téléchargement pour les attestations approuvées */}
+                          {(attestation.statut === "Approuvé" || attestation.statut === "Automatique") && (
+                            <button
+                              onClick={() => telechargerAttestation(attestation._id)}
+                              className="bg-blue-100 hover:bg-blue-200 text-blue-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-blue-300 mx-auto"
+                            >
+                              {getIcon('📥')}
+                              Télécharger
+                            </button>
                           )}
                         </td>
                       </tr>

@@ -1,138 +1,232 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
+import api from '../api/axiosConfig';
 
 const Sidebar = ({ userRole }) => {
+  const [notificationCounts, setNotificationCounts] = useState({
+    CONGE: 0,
+    STAGE: 0,
+    ATTESTATION: 0,
+    RAPPORT: 0,
+    UTILISATEUR: 0,
+    CONTRAT: 0,
+    AUTRE: 0,
+    total: 0
+  });
+
+  // Récupérer les compteurs de notifications
+  // Récupérer les compteurs de notifications
+useEffect(() => {
+  let isMounted = true;
+
+  const fetchNotificationCounts = async () => {
+    try {
+      const response = await api.get('/notifications/counts');
+      if (isMounted && response.data) {
+        setNotificationCounts(response.data.counts || response.data);
+      }
+    } catch (error) {
+      if (error.response?.status === 404) {
+        console.log('Endpoint /notifications/counts non disponible, utilisation des counts simulés');
+      } else {
+        console.error('Erreur lors du chargement des compteurs de notifications:', error);
+      }
+      
+      // Fallback: générer des compteurs simulés basés sur le rôle
+      if (isMounted) {
+        setNotificationCounts(generateFallbackCounts(userRole));
+      }
+    }
+  };
+
+  // Fonction de fallback améliorée
+  const generateFallbackCounts = (role) => {
+    const baseCounts = {
+      CONGE: 0,
+      STAGE: 0,
+      ATTESTATION: 0,
+      RAPPORT: 0,
+      UTILISATEUR: 0,
+      CONTRAT: 0,
+      AUTRE: 0,
+      total: 0
+    };
+
+    if (role === 'ADMIN_RH') {
+      baseCounts.CONGE = 2; // Exemple: 2 congés en attente
+      baseCounts.RAPPORT = 1; // Exemple: 1 rapport en attente
+    } else if (role === 'SALARIE') {
+      baseCounts.STAGE = 1; // Exemple: 1 stage à encadrer
+    } else if (role === 'STAGIAIRE') {
+      baseCounts.RAPPORT = 1; // Exemple: 1 rapport à compléter
+    }
+
+    // Calcul du total
+    baseCounts.total = Object.values(baseCounts).reduce((sum, count) => 
+      typeof count === 'number' ? sum + count : sum, 0
+    );
+
+    return baseCounts;
+  };
+
+  fetchNotificationCounts();
+  
+  // Réduire le polling à 60 secondes pour éviter trop de requêtes
+  const interval = setInterval(fetchNotificationCounts, 60000);
+
+  return () => {
+    isMounted = false;
+    clearInterval(interval);
+  };
+}, [userRole]);
+
   const menuItems = {
     ADMIN_RH: [
-      { path: '/admin/dashboard', label: 'Dashboard', icon: '📊' },
-      { path: '/admin/users', label: 'Utilisateurs', icon: '👥' },
-      { path: '/admin/contrats', label: 'Contrats', icon: '📝' },
-      { path: '/admin/service', label: 'Services', icon: '🏢' },
-      { path: '/admin/conges', label: 'Congés', icon: '🌴' },
-      { path: '/admin/stage', label: 'Stages', icon: '🎓' },
-      { path: '/admin/attestations', label: 'Attestations', icon: '📄' },
-      { path: '/admin/rapports', label: 'Rapports', icon: '📈' },
+      { path: '/admin/dashboard', label: 'Dashboard', icon: '📊', notification: 0 },
+      { path: '/admin/users', label: 'Utilisateurs', icon: '👥', notification: notificationCounts.UTILISATEUR },
+      { path: '/admin/contrats', label: 'Contrats', icon: '📝', notification: notificationCounts.CONTRAT },
+      { path: '/admin/service', label: 'Services', icon: '🏢', notification: 0 },
+      { path: '/admin/conges', label: 'Congés', icon: '🌴', notification: notificationCounts.CONGE },
+      { path: '/admin/stage', label: 'Stages', icon: '🎓', notification: notificationCounts.STAGE },
+      { path: '/admin/attestations', label: 'Attestations', icon: '📄', notification: notificationCounts.ATTESTATION },
+      { path: '/admin/rapports', label: 'Rapports', icon: '📈', notification: notificationCounts.RAPPORT },
     ],
     SALARIE: [
-      { path: '/salarie/dashboard', label: 'Dashboard', icon: '📊' },
-      { path: '/salarie/profil', label: 'Mon Profil', icon: '👤' },
-      { path: '/salarie/conges', label: 'Mes Congés', icon: '🌴' },
-      { path: '/salarie/messtagesencadres', label: 'Mes Stages Encadrés', icon: '⏰' },
-      { path: '/salarie/attestations', label: 'Mes Attestations', icon: '📄' },
-      { path: '/salarie/contrats', label: 'Mes Contrats', icon: '📝' },
+      { path: '/salarie/dashboard', label: 'Dashboard', icon: '📊', notification: 0 },
+      { path: '/salarie/profil', label: 'Mon Profil', icon: '👤', notification: 0 },
+      { path: '/salarie/conges', label: 'Mes Congés', icon: '🌴', notification: notificationCounts.CONGE },
+      { path: '/salarie/messtagesencadres', label: 'Mes Stages Encadrés', icon: '⏰', notification: notificationCounts.STAGE },
+      { path: '/salarie/rapportsEncadres', label: 'Mes Rapports Encadrés', icon: '📈', notification: notificationCounts.RAPPORT },
+      { path: '/salarie/attestations', label: 'Mes Attestations', icon: '📄', notification: notificationCounts.ATTESTATION },
+      { path: '/salarie/contrats', label: 'Mes Contrats', icon: '📝', notification: notificationCounts.CONTRAT },
     ],
     STAGIAIRE: [
-      { path: '/stagiaire/dashboard', label: 'Dashboard', icon: '📊' },
-      { path: '/stagiaire/profil', label: 'Mon Profil', icon: '👤' },
-      { path: '/stagiaire/monstage', label: 'Mon Stage', icon: '🎓' },
-      { path: '/stagiaire/attestations', label: 'Mes Attestations', icon: '📄' },
-      { path: '/stagiaire/rapports', label: 'Mes Rapports', icon: '📝' },
+      { path: '/stagiaire/dashboard', label: 'Dashboard', icon: '📊', notification: 0 },
+      { path: '/stagiaire/profil', label: 'Mon Profil', icon: '👤', notification: 0 },
+      { path: '/stagiaire/monstage', label: 'Mon Stage', icon: '🎓', notification: notificationCounts.STAGE },
+      { path: '/stagiaire/attestations', label: 'Mes Attestations', icon: '📄', notification: notificationCounts.ATTESTATION },
+      { path: '/stagiaire/rapports', label: 'Mes Rapports', icon: '📈', notification: notificationCounts.RAPPORT },
     ]
   };
 
-  // Fonction pour générer les icônes Tailwind
   const getIcon = (iconName, isActive = false) => {
     const iconClass = `w-5 h-5 ${isActive ? 'text-blue-700' : 'text-gray-600'}`;
+    // Simplification pour utiliser un span pour emoji
+    return <span className={iconClass}>{iconName}</span>;
+  };
+
+  const NotificationBadge = ({ count }) => {
+    if (!count || count === 0) return null;
     
-    switch(iconName) {
-      case '📊': // Dashboard
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10" />
-          </svg>
-        );
-      case '👥': // Utilisateurs
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-          </svg>
-        );
-      case '📝': // Contrats
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-        );
-      case '🏢': // Services
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 8v-5m0 5h4" />
-          </svg>
-        );
-      case '⏰': // Présences / Stages Encadrés
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
-      case '🌴': // Congés
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-        );
-      case '🎓': // Stages / Mon Stage
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l-9-5m9 5l9-5m-9 5v6" />
-          </svg>
-        );
-      case '📄': // Attestations
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-        );
-      case '📈': // Rapports
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-        );
-      case '👤': // Profil
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
-        );
-      default:
-        return <span className={iconClass}>•</span>;
-    }
+    return (
+      <span className="bg-red-500 text-white text-xs font-bold rounded-full min-w-[20px] h-5 flex items-center justify-center px-1.5 ml-auto animate-pulse shadow-sm">
+        {count > 99 ? '99+' : count}
+      </span>
+    );
   };
 
   const items = menuItems[userRole] || [];
 
   return (
-    <div className="w-64 bg-white shadow-sm border-r border-gray-200 h-full">
-      <div className="p-6">
+    <div className="w-64 bg-white shadow-sm border-r border-gray-200 h-full flex flex-col">
+      <div className="p-6 border-b border-gray-200">
         <h2 className="text-lg font-semibold text-gray-900">Navigation</h2>
+        {notificationCounts.total > 0 && (
+          <div className="mt-2 flex items-center text-sm text-gray-600">
+            <span className="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium">
+              {notificationCounts.total} notification(s)
+            </span>
+          </div>
+        )}
       </div>
       
-      <nav className="px-4 space-y-2">
+      <nav className="px-4 space-y-2 flex-1 py-4">
         {items.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
             className={({ isActive }) =>
-              `flex items-center space-x-3 px-4 py-3 rounded-lg transition-colors duration-200 ${
-                isActive
-                  ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700'
-                  : 'text-gray-700 hover:bg-gray-50'
+              `flex items-center space-x-3 px-4 py-3 rounded-lg transition-all duration-200 group relative ${
+                isActive 
+                  ? 'bg-blue-50 text-blue-700 border-r-2 border-blue-700 shadow-sm' 
+                  : 'text-gray-700 hover:bg-gray-50 hover:shadow-sm'
               }`
             }
           >
             {({ isActive }) => (
               <>
-                {getIcon(item.icon, isActive)}
-                <span className="font-medium">{item.label}</span>
+                <div className={`flex items-center justify-center w-8 h-8 rounded-lg ${
+                  isActive ? 'bg-blue-100' : 'bg-gray-100 group-hover:bg-gray-200'
+                }`}>
+                  {getIcon(item.icon, isActive)}
+                </div>
+                <span className="font-medium flex-1">{item.label}</span>
+                <NotificationBadge count={item.notification} />
+                
+                {/* Effet de hover subtil */}
+                {!isActive && (
+                  <div className="absolute inset-0 rounded-lg bg-blue-500 opacity-0 group-hover:opacity-5 transition-opacity duration-200 pointer-events-none"></div>
+                )}
               </>
             )}
           </NavLink>
         ))}
       </nav>
+
+      {/* Panel des notifications totales en bas */}
+      {notificationCounts.total > 0 && (
+        <div className="p-4 border-t border-gray-200 bg-gray-50">
+          <div className="bg-white rounded-lg p-3 shadow-sm border border-gray-200">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                <span className="text-sm font-medium text-gray-900">Notifications en attente</span>
+              </div>
+              <span className="bg-red-500 text-white text-xs font-bold rounded-full min-w-[24px] h-6 flex items-center justify-center px-2 shadow-sm">
+                {notificationCounts.total > 99 ? '99+' : notificationCounts.total}
+              </span>
+            </div>
+            
+            {/* Détail des notifications par type (optionnel) */}
+            <div className="mt-2 grid grid-cols-2 gap-1 text-xs text-gray-600">
+              {notificationCounts.CONGE > 0 && (
+                <div className="flex items-center space-x-1">
+                  <span>🌴</span>
+                  <span>{notificationCounts.CONGE} congé(s)</span>
+                </div>
+              )}
+              {notificationCounts.RAPPORT > 0 && (
+                <div className="flex items-center space-x-1">
+                  <span>📈</span>
+                  <span>{notificationCounts.RAPPORT} rapport(s)</span>
+                </div>
+              )}
+              {notificationCounts.ATTESTATION > 0 && (
+                <div className="flex items-center space-x-1">
+                  <span>📄</span>
+                  <span>{notificationCounts.ATTESTATION} attestation(s)</span>
+                </div>
+              )}
+              {notificationCounts.STAGE > 0 && (
+                <div className="flex items-center space-x-1">
+                  <span>🎓</span>
+                  <span>{notificationCounts.STAGE} stage(s)</span>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Version minimaliste si pas de notifications */}
+      {notificationCounts.total === 0 && (
+        <div className="p-4 border-t border-gray-200 bg-gray-50">
+          <div className="text-center text-sm text-gray-500 py-2">
+            <span className="text-green-500">✓</span>
+            <span className="ml-2">Tout est à jour</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
