@@ -1,9 +1,9 @@
+// Services.js - Version corrigée sans warning
 import React, { useEffect, useState } from "react";
 import api from "../../api/axiosConfig";
 
 export default function Services() {
   const [services, setServices] = useState([]);
-  const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -15,8 +15,13 @@ export default function Services() {
   });
   const [newPoste, setNewPoste] = useState("");
 
-  // État pour la vue détaillée
+  // États pour la gestion des responsables
+  const [showResponsableModal, setShowResponsableModal] = useState(false);
   const [selectedService, setSelectedService] = useState(null);
+  const [eligibleResponsables, setEligibleResponsables] = useState([]);
+  const [assigningResponsable, setAssigningResponsable] = useState(false);
+
+  // État pour la vue détaillée
   const [showUsersModal, setShowUsersModal] = useState(false);
   const [serviceUsers, setServiceUsers] = useState([]);
 
@@ -26,14 +31,13 @@ export default function Services() {
 
   useEffect(() => {
     fetchServices();
-    fetchUsers();
   }, []);
 
   const fetchServices = async () => {
     setLoading(true);
     try {
       const response = await api.get("/services");
-      setServices(response.data);
+      setServices(response.data.services || response.data);
     } catch (error) {
       console.error("Erreur chargement services:", error);
       alert("Erreur lors du chargement des services");
@@ -42,46 +46,77 @@ export default function Services() {
     }
   };
 
-  const fetchUsers = async () => {
+  // Charger les responsables éligibles pour un service
+  const fetchEligibleResponsables = async (serviceId) => {
     try {
-      const response = await api.get("/users");
-      setUsers(response.data);
+      const response = await api.get(`/services/${serviceId}/eligible-responsables`);
+      setEligibleResponsables(response.data.utilisateurs || []);
     } catch (error) {
-      console.error("Erreur chargement utilisateurs:", error);
+      console.error("Erreur chargement responsables éligibles:", error);
+      alert("Erreur lors du chargement des responsables éligibles");
     }
   };
 
-  // Obtenir les utilisateurs d'un service - VERSION CORRIGÉE
-  const getUsersByService = (serviceId) => {
-    return users.filter(user => {
-      if (!user.service) return false;
-      
-      // Gérer les deux cas : service comme objet ou comme ID string
-      if (typeof user.service === 'object' && user.service !== null) {
-        return user.service._id === serviceId;
-      } else {
-        return user.service === serviceId;
-      }
-    });
+  // Assigner un responsable
+  const handleAssignResponsable = async (serviceId, userId) => {
+    setAssigningResponsable(true);
+    try {
+      await api.patch(`/services/${serviceId}/responsable/${userId}`);
+      alert("Responsable assigné avec succès");
+      setShowResponsableModal(false);
+      fetchServices();
+    } catch (error) {
+      console.error("Erreur assignation responsable:", error);
+      alert(error.response?.data?.message || "Erreur lors de l'assignation");
+    } finally {
+      setAssigningResponsable(false);
+    }
   };
 
-  const getUsersCountByService = (serviceId) => {
-    return getUsersByService(serviceId).length;
+  // Retirer le responsable
+  const handleRemoveResponsable = async (serviceId) => {
+    if (!window.confirm("Êtes-vous sûr de vouloir retirer le responsable de ce service ?")) {
+      return;
+    }
+
+    try {
+      await api.delete(`/services/${serviceId}/responsable`);
+      alert("Responsable retiré avec succès");
+      fetchServices();
+    } catch (error) {
+      console.error("Erreur retrait responsable:", error);
+      alert("Erreur lors du retrait du responsable");
+    }
+  };
+
+  // Ouvrir le modal d'assignation de responsable
+  const handleShowResponsableModal = async (service) => {
+    setSelectedService(service);
+    await fetchEligibleResponsables(service._id);
+    setShowResponsableModal(true);
+  };
+
+  // Obtenir les utilisateurs d'un service via l'API
+  const getUsersByService = async (serviceId) => {
+    try {
+      const response = await api.get(`/services/${serviceId}/users`);
+      return response.data.utilisateurs || [];
+    } catch (error) {
+      console.error("Erreur récupération utilisateurs service:", error);
+      return [];
+    }
   };
 
   // Afficher les utilisateurs d'un service
   const handleShowUsers = async (service) => {
     setSelectedService(service);
     try {
-      // Récupérer les utilisateurs depuis l'API
-      const response = await api.get(`/services/${service._id}/users`);
-      setServiceUsers(response.data.utilisateurs || []);
+      const users = await getUsersByService(service._id);
+      setServiceUsers(users);
       setShowUsersModal(true);
     } catch (error) {
       console.error("Erreur récupération utilisateurs:", error);
-      // Fallback sur les données locales
-      setServiceUsers(getUsersByService(service._id));
-      setShowUsersModal(true);
+      alert("Erreur lors du chargement des utilisateurs");
     }
   };
 
@@ -193,53 +228,41 @@ export default function Services() {
   };
 
   const handleDelete = async (service) => {
-    const usersCount = getUsersCountByService(service._id);
-
-    if (usersCount > 0) {
-      if (
-        !window.confirm(
-          `Êtes-vous sûr de vouloir supprimer le service "${service.nomService}" ?\n\n` +
-            `⚠️ Ce service contient ${usersCount} utilisateur(s). ` +
-            `Cette action désassignera tous les utilisateurs de ce service.`
-        )
-      ) {
-        return;
-      }
-    } else {
-      if (
-        !window.confirm(
-          `Êtes-vous sûr de vouloir supprimer le service "${service.nomService}" ?`
-        )
-      ) {
-        return;
-      }
-    }
-
     try {
+      // Vérifier d'abord si le service a des contrats actifs
+      const users = await getUsersByService(service._id);
+      
+      if (users.length > 0) {
+        if (
+          !window.confirm(
+            `Êtes-vous sûr de vouloir supprimer le service "${service.nomService}" ?\n\n` +
+              `⚠️ Ce service contient ${users.length} utilisateur(s) avec contrats actifs. ` +
+              `Cette action désactivera le service.`
+          )
+        ) {
+          return;
+        }
+      } else {
+        if (
+          !window.confirm(
+            `Êtes-vous sûr de vouloir supprimer le service "${service.nomService}" ?`
+          )
+        ) {
+          return;
+        }
+      }
+
       await api.patch(`/services/${service._id}/deactivate`);
       alert("Service supprimé avec succès");
       fetchServices();
     } catch (error) {
       console.error("Erreur suppression:", error);
-      alert("Erreur lors de la suppression");
-    }
-  };
-
-  // Fonction pour obtenir la répartition par rôle
-  const getRoleDistribution = (serviceUsers) => {
-    const distribution = {
-      SALARIE: 0,
-      STAGIAIRE: 0,
-      ADMIN_RH: 0
-    };
-    
-    serviceUsers.forEach(user => {
-      if (distribution.hasOwnProperty(user.role)) {
-        distribution[user.role]++;
+      if (error.response?.data?.message) {
+        alert(error.response.data.message);
+      } else {
+        alert("Erreur lors de la suppression");
       }
-    });
-    
-    return distribution;
+    }
   };
 
   return (
@@ -290,7 +313,7 @@ export default function Services() {
         </div>
       </div>
 
-      {/* MODAL FORMULAIRE */}
+      {/* MODAL FORMULAIRE SERVICE */}
       {showModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden">
@@ -386,6 +409,23 @@ export default function Services() {
                   )}
                 </div>
 
+                {!editingService && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div className="flex items-start gap-3">
+                      <svg className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                      <div>
+                        <p className="text-blue-800 font-medium">Information importante</p>
+                        <p className="text-blue-700 text-sm mt-1">
+                          Le service sera créé sans responsable. Vous pourrez assigner un responsable après création, 
+                          parmi les utilisateurs ayant un contrat actif dans ce service.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 <div className="flex gap-3 justify-end pt-4 border-t border-gray-200">
                   <button 
                     type="button" 
@@ -402,6 +442,86 @@ export default function Services() {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL ASSIGNATION RESPONSABLE */}
+      {showResponsableModal && selectedService && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-lg w-full max-w-2xl max-h-[90vh] overflow-hidden">
+            <div className="bg-gray-600 text-white px-6 py-4">
+              <div className="flex justify-between items-center">
+                <h3 className="text-xl font-semibold">
+                  Assigner un responsable : {selectedService.nomService}
+                </h3>
+                <button
+                  onClick={() => setShowResponsableModal(false)}
+                  className="text-white hover:text-gray-200 transition-colors"
+                >
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div className="p-6 overflow-y-auto max-h-[calc(90vh-80px)]">
+              {eligibleResponsables.length === 0 ? (
+                <div className="text-center py-8">
+                  <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                  </svg>
+                  <p className="text-gray-600 font-medium mb-2">Aucun responsable éligible</p>
+                  <p className="text-gray-500 text-sm">
+                    Aucun utilisateur avec contrat actif dans ce service n'est éligible comme responsable.
+                    Les responsables doivent être des salariés ou administrateurs RH.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="mb-4">
+                    <p className="text-gray-600">
+                      Sélectionnez un responsable parmi les utilisateurs éligibles :
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      {eligibleResponsables.length} utilisateur(s) avec contrat actif trouvé(s)
+                    </p>
+                  </div>
+
+                  <div className="space-y-3">
+                    {eligibleResponsables.map((user) => (
+                      <div key={user._id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
+                        <div>
+                          <p className="font-medium text-gray-900">
+                            {user.prenom} {user.nom}
+                          </p>
+                          <p className="text-sm text-gray-600">{user.email}</p>
+                          <div className="flex gap-2 mt-1">
+                            <span className={`inline-block px-2 py-1 rounded text-xs font-semibold ${
+                              user.role === "ADMIN_RH" ? "bg-red-100 text-red-800" :
+                              user.role === "SALARIE" ? "bg-gray-100 text-gray-800" : "bg-blue-100 text-blue-800"
+                            }`}>
+                              {user.role}
+                            </span>
+                            <span className="inline-block bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-medium">
+                              {user.typeContrat} • {user.posteContrat}
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleAssignResponsable(selectedService._id, user._id)}
+                          disabled={assigningResponsable}
+                          className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        >
+                          {assigningResponsable ? "Assignation..." : "Assigner"}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>
@@ -426,9 +546,9 @@ export default function Services() {
         <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Services avec postes</p>
+              <p className="text-sm font-medium text-gray-600">Avec responsables</p>
               <p className="text-2xl font-bold text-gray-800">
-                {services.filter(s => s.postes && s.postes.length > 0).length}
+                {services.filter(s => s.responsable).length}
               </p>
             </div>
             <div className="p-3 bg-gray-100 rounded-lg">
@@ -442,14 +562,14 @@ export default function Services() {
         <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Total utilisateurs</p>
+              <p className="text-sm font-medium text-gray-600">Services avec postes</p>
               <p className="text-2xl font-bold text-gray-800">
-                {users.filter(u => u.service).length}
+                {services.filter(s => s.postes && s.postes.length > 0).length}
               </p>
             </div>
             <div className="p-3 bg-gray-100 rounded-lg">
               <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
             </div>
           </div>
@@ -558,15 +678,13 @@ export default function Services() {
                   <th className="px-4 py-3 text-left text-sm font-semibold">Service</th>
                   <th className="px-4 py-3 text-left text-sm font-semibold">Description</th>
                   <th className="px-4 py-3 text-left text-sm font-semibold">Postes</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold">Responsable</th>
                   <th className="px-4 py-3 text-center text-sm font-semibold">Utilisateurs</th>
                   <th className="px-4 py-3 text-center text-sm font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {currentServices.map((service, index) => {
-                  const serviceUsers = getUsersByService(service._id);
-                  const roleDistribution = getRoleDistribution(serviceUsers);
-                  
                   return (
                     <tr 
                       key={service._id}
@@ -575,6 +693,11 @@ export default function Services() {
                       <td className="px-4 py-3">
                         <div className="font-medium text-gray-900 mb-1">
                           {service.nomService}
+                          {!service.actif && (
+                            <span className="ml-2 bg-red-100 text-red-800 px-2 py-1 rounded text-xs font-medium">
+                              Inactif
+                            </span>
+                          )}
                         </div>
                         <div className="text-xs text-gray-500">
                           {service.postes?.length || 0} poste(s) défini(s)
@@ -616,35 +739,48 @@ export default function Services() {
                       </td>
                       
                       <td className="px-4 py-3">
-                        <div className="flex flex-col items-center gap-2">
-                          <span className="inline-block bg-gray-600 text-white px-3 py-1 rounded-full text-xs font-bold">
-                            {serviceUsers.length}
-                          </span>
-                          
-                          {serviceUsers.length > 0 && (
-                            <div className="flex gap-2 text-xs">
-                              {roleDistribution.SALARIE > 0 && (
-                                <span className="text-gray-700 font-medium">💼{roleDistribution.SALARIE}</span>
-                              )}
-                              {roleDistribution.STAGIAIRE > 0 && (
-                                <span className="text-gray-700 font-medium">🎓{roleDistribution.STAGIAIRE}</span>
-                              )}
-                              {roleDistribution.ADMIN_RH > 0 && (
-                                <span className="text-gray-700 font-medium">🔧{roleDistribution.ADMIN_RH}</span>
-                              )}
+                        {service.responsable ? (
+                          <div className="flex items-center gap-3">
+                            <div className="flex-shrink-0 w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center text-white text-sm font-bold">
+                              {service.responsable.prenom?.[0]}{service.responsable.nom?.[0]}
                             </div>
-                          )}
-                          
+                            <div>
+                              <p className="font-medium text-gray-900 text-sm">
+                                {service.responsable.prenom} {service.responsable.nom}
+                              </p>
+                              <p className="text-xs text-gray-500">{service.responsable.email}</p>
+                            </div>
+                            <button
+                              onClick={() => handleRemoveResponsable(service._id)}
+                              className="ml-auto text-red-600 hover:text-red-800 p-1 rounded transition-colors"
+                              title="Retirer le responsable"
+                            >
+                              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                              </svg>
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="text-center">
+                            <span className="text-gray-400 text-sm block mb-2">Aucun responsable</span>
+                            <button
+                              onClick={() => handleShowResponsableModal(service)}
+                              disabled={!service.actif}
+                              className="bg-gray-600 hover:bg-gray-700 text-white px-3 py-1 rounded text-xs font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              Assigner
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                      
+                      <td className="px-4 py-3">
+                        <div className="flex flex-col items-center gap-2">
                           <button
                             onClick={() => handleShowUsers(service)}
-                            className={`px-3 py-1 rounded text-xs font-medium transition-colors ${
-                              serviceUsers.length > 0 
-                                ? "border border-gray-600 text-gray-600 hover:bg-gray-50" 
-                                : "border border-gray-400 text-gray-400 cursor-not-allowed"
-                            }`}
-                            disabled={serviceUsers.length === 0}
+                            className="border border-gray-600 text-gray-600 hover:bg-gray-50 px-3 py-1 rounded text-xs font-medium transition-colors"
                           >
-                            {serviceUsers.length > 0 ? "Voir détails" : "Aucun utilisateur"}
+                            Voir les utilisateurs
                           </button>
                         </div>
                       </td>
@@ -653,7 +789,8 @@ export default function Services() {
                         <div className="flex gap-2 justify-center">
                           <button
                             onClick={() => handleEdit(service)}
-                            className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-gray-300"
+                            disabled={!service.actif}
+                            className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -662,7 +799,8 @@ export default function Services() {
                           </button>
                           <button
                             onClick={() => handleDelete(service)}
-                            className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-red-300"
+                            disabled={!service.actif}
+                            className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-red-300 disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -708,11 +846,20 @@ export default function Services() {
                 <div className="bg-gray-100 text-gray-800 px-4 py-2 rounded text-sm font-medium">
                   <strong>Postes disponibles :</strong> {selectedService.postes?.length || 0}
                 </div>
+                {selectedService.responsable && (
+                  <div className="bg-green-100 text-green-800 px-4 py-2 rounded text-sm font-medium">
+                    <strong>Responsable :</strong> {selectedService.responsable.prenom} {selectedService.responsable.nom}
+                  </div>
+                )}
               </div>
 
               {serviceUsers.length === 0 ? (
                 <div className="text-center py-10 text-gray-500">
-                  <p className="text-lg font-medium">Aucun utilisateur assigné à ce service</p>
+                  <svg className="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                  </svg>
+                  <p className="text-lg font-medium mb-2">Aucun utilisateur avec contrat actif</p>
+                  <p className="text-gray-500">Aucun utilisateur n'a actuellement de contrat actif dans ce service.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -722,7 +869,9 @@ export default function Services() {
                         <th className="px-4 py-3 text-left text-sm font-semibold text-gray-800">Nom & Prénom</th>
                         <th className="px-4 py-3 text-left text-sm font-semibold text-gray-800">Email</th>
                         <th className="px-4 py-3 text-left text-sm font-semibold text-gray-800">Rôle</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-800">Type Contrat</th>
                         <th className="px-4 py-3 text-left text-sm font-semibold text-gray-800">Poste</th>
+                        <th className="px-4 py-3 text-left text-sm font-semibold text-gray-800">Date Début</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -730,6 +879,11 @@ export default function Services() {
                         <tr key={user._id} className={index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
                           <td className="px-4 py-3 font-medium text-gray-900">
                             {user.nom} {user.prenom}
+                            {selectedService.responsable && user._id === selectedService.responsable._id && (
+                              <span className="ml-2 bg-green-100 text-green-800 px-2 py-1 rounded text-xs font-medium">
+                                Responsable
+                              </span>
+                            )}
                           </td>
                           <td className="px-4 py-3 text-gray-600">
                             {user.email}
@@ -743,13 +897,21 @@ export default function Services() {
                             </span>
                           </td>
                           <td className="px-4 py-3">
-                            {user.poste ? (
+                            <span className="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded text-xs font-medium">
+                              {user.typeContrat}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3">
+                            {user.posteContrat ? (
                               <span className="inline-block bg-gray-100 text-gray-800 px-2 py-1 rounded text-xs font-medium">
-                                {user.poste}
+                                {user.posteContrat}
                               </span>
                             ) : (
                               <span className="text-gray-400 text-sm">-</span>
                             )}
+                          </td>
+                          <td className="px-4 py-3 text-gray-600 text-sm">
+                            {new Date(user.dateDebutContrat).toLocaleDateString('fr-FR')}
                           </td>
                         </tr>
                       ))}

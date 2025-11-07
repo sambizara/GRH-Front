@@ -243,43 +243,68 @@ export default function Contrats() {
     }
   };
 
-  // 🔹 Charger les contrats expirants
-  const fetchExpiringContrats = async () => {
-    try {
-      const response = await api.get("/contrat-notifications/expiring-contrats");
-      if (response.data.success) {
-        setExpiringContrats(response.data.contratsExpiring);
-      }
-    } catch (error) {
-      console.error("Erreur chargement contrats expirants:", error);
+  // 🔹 Charger les contrats expirants - CORRECTION
+const fetchExpiringContrats = async () => {
+  try {
+    // CORRECTION : Utiliser la bonne URL
+    const response = await api.get("/contrats/notifications/expiring-contrats");
+    if (response.data.success) {
+      setExpiringContrats(response.data.contratsExpiring || {
+        dans7Jours: [],
+        dans15Jours: [],
+        dans30Jours: []
+      });
     }
-  };
+  } catch (error) {
+    console.error("Erreur chargement contrats expirants:", error);
+    // Valeurs par défaut en cas d'erreur
+    setExpiringContrats({
+      dans7Jours: [],
+      dans15Jours: [],
+      dans30Jours: []
+    });
+  }
+};
 
-  // 🔹 Charger les statistiques d'expiration
-  const fetchExpirationStats = async () => {
-    try {
-      const response = await api.get("/contrat-notifications/expiration-stats");
-      if (response.data.success) {
-        setExpirationStats(response.data.stats);
-      }
-    } catch (error) {
-      console.error("Erreur chargement statistiques:", error);
+// 🔹 Charger les statistiques d'expiration - CORRECTION
+const fetchExpirationStats = async () => {
+  try {
+    // CORRECTION : Utiliser la bonne URL
+    const response = await api.get("/contrats/notifications/expiration-stats");
+    if (response.data.success) {
+      setExpirationStats(response.data.stats || {
+        expiresDans7Jours: 0,
+        expiresDans15Jours: 0,
+        expiresDans30Jours: 0,
+        totalExpirant: 0
+      });
     }
-  };
+  } catch (error) {
+    console.error("Erreur chargement statistiques:", error);
+    // Valeurs par défaut en cas d'erreur
+    setExpirationStats({
+      expiresDans7Jours: 0,
+      expiresDans15Jours: 0,
+      expiresDans30Jours: 0,
+      totalExpirant: 0
+    });
+  }
+};
 
-  // 🔹 Forcer la vérification des notifications
-  const forceCheckNotifications = async () => {
-    try {
-      const response = await api.post("/contrat-notifications/check-notifications");
-      if (response.data.success) {
-        alert(response.data.message);
-        fetchExpiringContrats();
-        fetchExpirationStats();
-      }
-    } catch (error) {
-      console.error("Erreur vérification notifications:", error);
+// 🔹 Forcer la vérification des notifications - CORRECTION
+const forceCheckNotifications = async () => {
+  try {
+    // CORRECTION : Utiliser la bonne URL
+    const response = await api.post("/contrats/notifications/check-notifications");
+    if (response.data.success) {
+      alert(response.data.message);
+      fetchExpiringContrats();
+      fetchExpirationStats();
     }
-  };
+  } catch (error) {
+    console.error("Erreur vérification notifications:", error);
+  }
+};
 
   // Obtenir les postes disponibles pour un service
   const getPostesByService = (serviceId) => {
