@@ -159,13 +159,25 @@ export default function Attestations() {
     fetchAttestations();
   }, []);
 
-  const fetchAttestations = async () => {
+   const fetchAttestations = async () => {
     setLoading(true);
     try {
-      const response = await api.get("/attestations");
+      let endpoint;
+      
+      // CORRECTION : URLs sans /api car déjà inclus dans axiosConfig
+      if (userRole === "ADMIN_RH") {
+        endpoint = "/attestations/historique";      // Pour l'admin
+      } else {
+        endpoint = "/attestations/mes-attestations"; // Pour salarié/stagiaire
+      }
+      
+      console.log("🔄 Appel API:", endpoint);
+      const response = await api.get(endpoint);
+      console.log("✅ Données reçues:", response.data);
+      
       setAttestations(response.data);
     } catch (error) {
-      console.error("Erreur chargement attestations:", error);
+      console.error("❌ Erreur détaillée:", error.response?.data || error.message);
       alert("Erreur lors du chargement des attestations");
     } finally {
       setLoading(false);
@@ -201,6 +213,7 @@ export default function Attestations() {
     }
 
     try {
+      // CORRECTION : URLs sans /api
       let endpoint = "/attestations/salarie/demande";
       if (userRole === "STAGIAIRE") {
         endpoint = "/attestations/stagiaire/demande";
@@ -219,6 +232,7 @@ export default function Attestations() {
   // Générer une attestation (ADMIN_RH)
   const genererAttestation = async (id) => {
     try {
+      // CORRECTION : URL sans /api
       await api.put(`/attestations/generer/${id}`);
       alert("Attestation générée avec succès");
       fetchAttestations();
@@ -231,6 +245,7 @@ export default function Attestations() {
   // Télécharger une attestation en PDF
   const telechargerAttestationPDF = async (id) => {
     try {
+      // CORRECTION : URL sans /api
       const response = await api.get(`/pdf/attestations/${id}`, {
         responseType: 'blob'
       });
@@ -254,6 +269,7 @@ export default function Attestations() {
   // Télécharger une attestation en texte (fallback)
   const telechargerAttestationTexte = async (id) => {
     try {
+      // CORRECTION : URL sans /api
       const response = await api.get(`/attestations/download/${id}`, {
         responseType: 'blob'
       });
@@ -280,6 +296,7 @@ export default function Attestations() {
     }
 
     try {
+      // CORRECTION : URL sans /api
       await api.delete(`/attestations/${attestation._id}`);
       alert("Demande d'attestation supprimée avec succès");
       fetchAttestations();

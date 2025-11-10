@@ -18,6 +18,7 @@ const Sidebar = ({ userRole }) => {
       { path: '/salarie/profil', label: 'Mon Profil', icon: '👤' },
       { path: '/salarie/conges', label: 'Mes Congés', icon: '🌴' },
       { path: '/salarie/messtagesencadres', label: 'Mes Stages Encadrés', icon: '⏰' },
+      { path: '/salarie/mesrapportsencadres', label: 'Mes Rapports Encadrés', icon: '📈' },
       { path: '/salarie/attestations', label: 'Mes Attestations', icon: '📄' },
       { path: '/salarie/contrats', label: 'Mes Contrats', icon: '📝' },
     ],

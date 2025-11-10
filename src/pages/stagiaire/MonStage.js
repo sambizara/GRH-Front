@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import api from "../../api/axiosConfig";
+import { useNavigate } from "react-router-dom";
 
 export default function MonStage() {
   const [stage, setStage] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchStage();
@@ -418,11 +420,15 @@ export default function MonStage() {
               </a>
             )}
             
-            <button className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition-colors duration-200 flex items-center gap-2">
+            {/* BOUTON MODIFIÉ : Mes rapports */}
+            <button 
+              onClick={() => navigate('/mes-rapports')}
+              className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-lg transition-colors duration-200 flex items-center gap-2"
+            >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
               </svg>
-              Déposer un rapport
+              Mes rapports
             </button>
             
             <button className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-6 py-3 rounded-lg transition-colors duration-200 flex items-center gap-2">

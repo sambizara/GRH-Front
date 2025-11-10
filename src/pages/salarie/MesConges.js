@@ -13,7 +13,6 @@ export default function MesConges() {
   const [currentPageValidation, setCurrentPageValidation] = useState(1);
   const [congesPerPage] = useState(10);
   const [showModal, setShowModal] = useState(false);
-  const [userRole, setUserRole] = useState("SALARIE");
   const [estResponsable, setEstResponsable] = useState(false);
 
   const [form, setForm] = useState({
@@ -166,32 +165,25 @@ export default function MesConges() {
     }
   }, [estResponsable]);
 
-  // FONCTION CORRIGÉE : Vérifier si l'utilisateur est responsable
+  // Vérifier si l'utilisateur est responsable
   const verifierStatutResponsable = useCallback(async () => {
     try {
       console.log("🔍 Début vérification statut responsable...");
       
-      // Récupérer les données utilisateur
+      // 1. Récupérer les données utilisateur
       let userData;
       try {
-        const response = await api.get("/auth/me");
+        const response = await api.get("/users/me");
         userData = response.data;
-        console.log("✅ Données utilisateur (auth/me):", userData);
+        console.log("✅ Données utilisateur:", {
+          id: userData._id || userData.id,
+          nom: userData.nom,
+          prenom: userData.prenom,
+          role: userData.role
+        });
       } catch (error) {
-        try {
-          const response = await api.get("/users/me");
-          userData = response.data;
-          console.log("✅ Données utilisateur (users/me):", userData);
-        } catch (error2) {
-          try {
-            const response = await api.get("/users/profile");
-            userData = response.data;
-            console.log("✅ Données utilisateur (users/profile):", userData);
-          } catch (error3) {
-            console.error("❌ Impossible de récupérer les données utilisateur");
-            return;
-          }
-        }
+        console.error("❌ Impossible de récupérer les données utilisateur:", error);
+        return;
       }
 
       if (!userData) {
@@ -199,50 +191,75 @@ export default function MesConges() {
         return;
       }
 
-      // Mettre à jour le rôle
-      setUserRole(userData.role || "SALARIE");
-
-      // Vérifier les services où l'utilisateur est responsable
-      const servicesResponse = await api.get("/services");
-      const allServices = servicesResponse.data.services || [];
-      
-      console.log("🔍 Tous les services:", allServices);
-
-      // Récupérer l'ID utilisateur
+      // 2. Récupérer l'ID utilisateur de manière sécurisée
       const userId = (userData._id || userData.id).toString();
-      console.log("🔑 ID Utilisateur:", userId);
+      console.log("🔑 ID Utilisateur à rechercher:", userId);
 
-      // Vérifier si l'utilisateur est responsable d'au moins un service
-      const estResponsableService = allServices.some(service => {
+      // 3. Récupérer tous les services
+      let allServices = [];
+      try {
+        const servicesResponse = await api.get("/services");
+        allServices = servicesResponse.data.services || [];
+        console.log(`🏢 ${allServices.length} services chargés`);
+      } catch (error) {
+        console.error("❌ Erreur chargement services:", error);
+        return;
+      }
+
+      // 4. Vérification des services
+      console.log("🔍 Analyse détaillée des services:");
+      
+      const servicesResponsable = allServices.filter(service => {
         if (!service.responsable) {
-          console.log(`❌ ${service.nomService}: Pas de responsable`);
+          console.log(`   ❌ ${service.nomService}: PAS DE RESPONSABLE`);
           return false;
         }
 
-        // CORRECTION : service.responsable est directement l'ObjectId
-        const responsableId = service.responsable.toString();
-        console.log(`🔍 ${service.nomService}:`);
-        console.log(`   Responsable ID: ${responsableId}`);
-        console.log(`   User ID: ${userId}`);
-        console.log(`   Match: ${responsableId === userId}`);
+        // Gérer les différents formats de responsable
+        let responsableId;
+        
+        if (typeof service.responsable === 'object' && service.responsable._id) {
+          // Cas 1: Responsable peuplé (objet avec _id)
+          responsableId = service.responsable._id.toString();
+          console.log(`   📋 ${service.nomService}: Responsable objet -> ${responsableId}`);
+        } else if (typeof service.responsable === 'string') {
+          // Cas 2: Responsable comme string ID
+          responsableId = service.responsable;
+          console.log(`   📋 ${service.nomService}: Responsable string -> ${responsableId}`);
+        } else {
+          console.log(`   ❓ ${service.nomService}: Format responsable inconnu:`, service.responsable);
+          return false;
+        }
 
-        return responsableId === userId;
+        const isResponsable = responsableId === userId;
+        
+        if (isResponsable) {
+          console.log(`   🎯 ${service.nomService}: JE SUIS RESPONSABLE !`);
+        } else {
+          console.log(`   ❌ ${service.nomService}: Responsable ID ${responsableId} ≠ Mon ID ${userId}`);
+        }
+        
+        return isResponsable;
       });
 
-      console.log("🎯 Résultat - Est responsable:", estResponsableService);
+      const estResponsableService = servicesResponsable.length > 0;
+      
+      console.log("🎯 RÉSULTAT FINAL - Est responsable:", estResponsableService);
+      console.log("📋 Services où je suis responsable:", servicesResponsable.map(s => s.nomService));
+      
       setEstResponsable(estResponsableService);
 
-      // Si responsable, charger les congés à valider
+      // 5. Si responsable, charger les congés à valider
       if (estResponsableService) {
         console.log("📥 Chargement des congés à valider...");
         await fetchCongesAValider();
+      } else {
+        console.log("👤 Je ne suis responsable d'aucun service");
       }
 
     } catch (error) {
       console.error("❌ Erreur vérification statut responsable:", error);
-      if (error.response) {
-        console.error("📋 Détails de l'erreur:", error.response.data);
-      }
+      console.error("📋 Stack trace:", error.stack);
     }
   }, [fetchCongesAValider]);
 
@@ -251,7 +268,7 @@ export default function MesConges() {
     try {
       console.log(`🔄 Traitement congé ${congeId} -> ${statut}`);
       
-      await api.put(`/conges/admin/${congeId}/statut`, { statut });
+      await api.put(`/conges/${congeId}/statut`, { statut });
       alert(`Congé ${statut.toLowerCase()} avec succès`);
       
       // Recharger les données
@@ -351,12 +368,6 @@ export default function MesConges() {
     }
   }, []);
 
-  // FONCTION DE DÉBOGAGE
-  const testerStatutManuellement = async () => {
-    console.log("🧪 Test manuel du statut responsable...");
-    await verifierStatutResponsable();
-  };
-
   // EFFETS
   useEffect(() => { 
     console.log("🚀 Composant MesConges monté");
@@ -422,7 +433,7 @@ export default function MesConges() {
       const response = await api.post("/conges", form);
       console.log("✅ Réponse création congé:", response.data);
       
-      alert("✅ Demande de congé envoyée avec succès");
+      alert("Demande de congé envoyée avec succès");
       
       setForm({
         typeConge: "",
@@ -440,7 +451,7 @@ export default function MesConges() {
       const errorMessage = err.response?.data?.message || "Erreur lors de la demande de congé";
       
       if (errorMessage.includes("Conflit de dates") || errorMessage.includes("conflit")) {
-        alert(`❌ ${errorMessage}\n\nVeuillez vérifier vos congés existants.`);
+        alert(`${errorMessage}\n\nVeuillez vérifier vos congés existants.`);
       } else {
         alert(`Erreur: ${errorMessage}`);
       }
@@ -539,7 +550,11 @@ export default function MesConges() {
       <div className="p-6 bg-gray-50 min-h-screen">
         <div className="max-w-7xl mx-auto text-center">
           <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-8">
-            <div className="text-red-500 text-4xl mb-4">❌</div>
+            <div className="text-red-500 text-4xl mb-4">
+              <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z" />
+              </svg>
+            </div>
             <h2 className="text-2xl font-bold text-gray-800 mb-4">Erreur</h2>
             <p className="text-gray-600 mb-6">{error}</p>
             <button 
@@ -571,23 +586,6 @@ export default function MesConges() {
               Responsable
             </span>
           )}
-        </div>
-
-        {/* Bouton de débogage - À SUPPRIMER APRÈS TEST */}
-        <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-          <p className="text-blue-800 font-medium mb-2">Debug Statut Responsable</p>
-          <button
-            onClick={testerStatutManuellement}
-            className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded text-sm font-medium flex items-center gap-2"
-          >
-            {getIcon('🔍')}
-            Tester Statut Responsable
-          </button>
-          <div className="mt-2 text-sm text-blue-700">
-            <p>Statut actuel: <strong>{estResponsable ? "RESPONSABLE" : "NON RESPONSABLE"}</strong></p>
-            <p>Rôle: <strong>{userRole}</strong></p>
-            <p>Congés à valider: <strong>{congesAValider.length}</strong></p>
-          </div>
         </div>
 
         {/* Navigation par onglets */}
@@ -655,7 +653,15 @@ export default function MesConges() {
                       : 'bg-red-50 border-red-200 text-red-800'
                   }`}>
                     <div className="flex items-center gap-2 font-medium">
-                      {disponibilite.disponible ? getIcon('✅') : getIcon('⚠️')}
+                      {disponibilite.disponible ? (
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      ) : (
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                        </svg>
+                      )}
                       {disponibilite.message}
                     </div>
                     
@@ -1062,7 +1068,11 @@ export default function MesConges() {
               </div>
             ) : congesAValider.length === 0 ? (
               <div className="text-center py-16 text-gray-500">
-                <div className="text-4xl mb-4">✅</div>
+                <div className="flex justify-center mb-4">
+                  <svg className="w-16 h-16 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
                 <p className="text-lg">Aucun congé en attente de validation</p>
                 <p className="text-sm mt-2">Toutes les demandes de vos collaborateurs ont été traitées</p>
               </div>
@@ -1188,14 +1198,18 @@ export default function MesConges() {
                                   onClick={() => traiterConge(conge._id, "Approuvé")}
                                   className="bg-green-100 hover:bg-green-200 text-green-700 border border-green-300 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors"
                                 >
-                                  {getIcon('✅')}
+                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                  </svg>
                                   Approuver
                                 </button>
                                 <button
                                   onClick={() => traiterConge(conge._id, "Rejeté")}
                                   className="bg-red-100 hover:bg-red-200 text-red-700 border border-red-300 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors"
                                 >
-                                  {getIcon('❌')}
+                                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                  </svg>
                                   Rejeter
                                 </button>
                               </div>
