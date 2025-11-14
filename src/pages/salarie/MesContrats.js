@@ -5,36 +5,21 @@ export default function MesContrats() {
   const [contrats, setContrats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [debugInfo, setDebugInfo] = useState("");
 
   useEffect(() => {
     const fetchContrats = async () => {
       try {
         setLoading(true);
         setError(null);
-        setDebugInfo("🔄 Début du chargement des contrats...\n");
         
-        console.log("🔄 Chargement des contrats...");
-        
-        // Vérifier l'authentification
         const token = localStorage.getItem('token');
-        const user = localStorage.getItem('user');
-        
-        setDebugInfo(prev => prev + `🔑 Token: ${token ? "PRÉSENT" : "ABSENT"}\n`);
-        setDebugInfo(prev => prev + `👤 User: ${user ? "PRÉSENT" : "ABSENT"}\n`);
         
         if (!token) {
           throw new Error("Non authentifié. Veuillez vous reconnecter.");
         }
-
-        setDebugInfo(prev => prev + `🌐 Appel API: /contrats/mes/contrats\n`);
         
         const res = await api.get("/contrats/mes/contrats");
         
-        setDebugInfo(prev => prev + `✅ Réponse reçue - Status: ${res.status}\n`);
-        console.log("✅ Réponse contrats:", res.data);
-        
-        // Vérifiez la structure de la réponse
         if (!res.data) {
           throw new Error("Réponse vide du serveur");
         }
@@ -43,7 +28,6 @@ export default function MesContrats() {
           throw new Error(res.data.message || "Erreur de chargement");
         }
         
-        // Gestion des différentes structures de réponse
         let contratsData = [];
         
         if (Array.isArray(res.data.contrats)) {
@@ -54,36 +38,20 @@ export default function MesContrats() {
           contratsData = res.data.data;
         }
         
-        setDebugInfo(prev => prev + `📊 ${contratsData.length} contrat(s) trouvé(s)\n`);
-        
-        if (contratsData.length > 0) {
-          console.log("📊 Structure du premier contrat:", contratsData[0]);
-          console.log("👤 Structure user:", contratsData[0].user);
-        }
-        
         setContrats(contratsData);
         
       } catch (err) {
-        console.error("❌ Erreur chargement contrats:", err);
-        
         let errorMessage = "Erreur de chargement des contrats";
-        let debugError = `❌ Erreur attrapée:\n`;
         
         if (err.response) {
-          debugError += `📊 Status: ${err.response.status}\n`;
-          debugError += `📝 Message: ${err.response.data?.message || 'N/A'}\n`;
-          debugError += `🔗 URL: ${err.config?.url || 'N/A'}\n`;
           errorMessage = err.response.data?.message || `Erreur ${err.response.status}`;
         } else if (err.request) {
-          debugError += `🌐 Pas de réponse du serveur\n`;
           errorMessage = "Impossible de contacter le serveur";
         } else {
-          debugError += `💬 ${err.message}\n`;
           errorMessage = err.message;
         }
         
         setError(errorMessage);
-        setDebugInfo(prev => prev + debugError);
       } finally {
         setLoading(false);
       }
@@ -128,7 +96,6 @@ export default function MesContrats() {
         day: 'numeric'
       });
     } catch (error) {
-      console.error("Erreur formatage date:", error);
       return "Date invalide";
     }
   };
@@ -148,7 +115,7 @@ export default function MesContrats() {
     if (!dateDebut) return "Non définie";
     
     const debut = new Date(dateDebut);
-    const fin = dateFin ? new Date(dateFin) : new Date(); // Pour CDI, utiliser aujourd'hui
+    const fin = dateFin ? new Date(dateFin) : new Date();
     
     const diffTime = Math.abs(fin - debut);
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -164,11 +131,13 @@ export default function MesContrats() {
 
   if (loading) {
     return (
-      <div className="p-6 max-w-4xl mx-auto">
-        <h1 className="text-2xl font-bold text-gray-800 mb-4">Mes Contrats - Diagnostic</h1>
-        <div className="bg-gray-50 p-4 rounded-lg font-mono text-sm whitespace-pre-wrap mb-4">
-          {debugInfo}
-        </div>
+      <div className="p-6 max-w-6xl mx-auto">
+        <h1 className="text-3xl font-bold text-gray-800 mb-2 flex items-center gap-3">
+          <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Mes Contrats
+        </h1>
         <div className="flex items-center justify-center p-8">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500"></div>
           <span className="ml-3 text-gray-600">Chargement de vos contrats...</span>
@@ -179,11 +148,13 @@ export default function MesContrats() {
 
   if (error) {
     return (
-      <div className="p-6 max-w-4xl mx-auto">
-        <h1 className="text-2xl font-bold text-gray-800 mb-4">Mes Contrats - Erreur</h1>
-        <div className="bg-gray-50 p-4 rounded-lg font-mono text-sm whitespace-pre-wrap mb-6">
-          {debugInfo}
-        </div>
+      <div className="p-6 max-w-6xl mx-auto">
+        <h1 className="text-3xl font-bold text-gray-800 mb-4 flex items-center gap-3">
+          <svg className="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Mes Contrats
+        </h1>
         
         <div className="bg-red-50 border border-red-200 rounded-lg p-6 mb-6">
           <div className="flex items-center mb-3">
@@ -230,18 +201,6 @@ export default function MesContrats() {
         </svg>
         Mes Contrats
       </h1>
-
-      {/* Section debug réduite */}
-      {debugInfo && (
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-6">
-          <div className="flex items-center text-blue-700 text-sm">
-            <svg className="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 20 20">
-              <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
-            </svg>
-            {contrats.length} contrat(s) chargé(s) avec succès
-          </div>
-        </div>
-      )}
 
       {contrats.length === 0 ? (
         <div className="text-center py-16 bg-white rounded-xl shadow-sm border border-gray-200">

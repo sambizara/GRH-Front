@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-// Import du logo
 import logoSPAT from '../assets/images/logos/logo_spat.jpg';
 
 const Login = () => {
@@ -21,13 +20,9 @@ const Login = () => {
     setLoading(true);
 
     try {
-      console.log("🔐 Tentative de connexion avec:", credentials.email);
-      
       const result = await login(credentials.email, credentials.password);
 
       if (result.success) {
-        console.log("✅ Connexion réussie via AuthContext");
-        
         const redirectPaths = {
           'ADMIN_RH': '/admin/dashboard',
           'SALARIE': '/salarie/dashboard', 
@@ -35,7 +30,6 @@ const Login = () => {
         };
         
         const redirectPath = redirectPaths[result.user.role] || '/dashboard';
-        console.log("🔄 Redirection vers:", redirectPath);
         navigate(redirectPath);
         
       } else {
@@ -43,26 +37,10 @@ const Login = () => {
       }
 
     } catch (error) {
-      console.error("❌ Erreur de connexion:", error);
       setError(error.message);
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleDemoAccount = (role) => {
-    const demoAccounts = {
-      'ADMIN_RH': { email: 'admin@demo.com', password: 'demo123' },
-      'SALARIE': { email: 'salarie@demo.com', password: 'demo123' },
-      'STAGIAIRE': { email: 'stagiaire@demo.com', password: 'demo123' }
-    };
-
-    const { email, password } = demoAccounts[role];
-    setCredentials({ email, password });
-    setError('');
-    
-    // Scroll vers le formulaire pour voir les champs remplis
-    document.getElementById('email')?.focus();
   };
 
   const togglePasswordVisibility = () => {
@@ -182,50 +160,6 @@ const Login = () => {
             )}
           </button>
         </form>
-
-        {/* Section des comptes de démonstration */}
-        <div className="bg-gray-50 px-8 py-6 border-t border-gray-200">
-          <p className="text-sm font-medium text-gray-700 mb-4 text-center">Comptes de démonstration</p>
-          <div className="flex flex-col gap-3">
-            <button 
-              type="button" 
-              onClick={() => handleDemoAccount("ADMIN_RH")} 
-              className="flex items-center justify-center px-6 py-4 rounded-full border-2 border-purple-300 transition-all duration-200 hover:shadow-lg hover:border-purple-400 bg-purple-100 text-purple-700 hover:bg-purple-200 transform hover:-translate-y-0.5 font-medium"
-              disabled={loading}
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              Admin RH
-            </button>
-            
-            <button 
-              type="button" 
-              onClick={() => handleDemoAccount("SALARIE")} 
-              className="flex items-center justify-center px-6 py-4 rounded-full border-2 border-blue-300 transition-all duration-200 hover:shadow-lg hover:border-blue-400 bg-blue-100 text-blue-700 hover:bg-blue-200 transform hover:-translate-y-0.5 font-medium"
-              disabled={loading}
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-              Salarié
-            </button>
-            
-            <button 
-              type="button" 
-              onClick={() => handleDemoAccount("STAGIAIRE")} 
-              className="flex items-center justify-center px-6 py-4 rounded-full border-2 border-green-300 transition-all duration-200 hover:shadow-lg hover:border-green-400 bg-green-100 text-green-700 hover:bg-green-200 transform hover:-translate-y-0.5 font-medium"
-              disabled={loading}
-            >
-              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-              </svg>
-              Stagiaire
-            </button>
-          </div>
-        </div>
       </div>
     </div>
   );

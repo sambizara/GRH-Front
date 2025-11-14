@@ -11,7 +11,7 @@ export default function MesConges() {
   const [activeTab, setActiveTab] = useState('soldes');
   const [currentPage, setCurrentPage] = useState(1);
   const [currentPageValidation, setCurrentPageValidation] = useState(1);
-  const [congesPerPage] = useState(10);
+  const [congesPerPage] = useState(5);
   const [showModal, setShowModal] = useState(false);
   const [estResponsable, setEstResponsable] = useState(false);
 
@@ -29,137 +29,19 @@ export default function MesConges() {
     congesExistants: []
   });
 
-  // Fonction pour générer les icônes Tailwind
-  const getIcon = (iconName, isLarge = false) => {
-    const iconClass = `w-5 h-5 ${isLarge ? 'w-6 h-6' : ''}`;
-    
-    switch(iconName) {
-      case '📅': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-      );
-      case '🔍': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-        </svg>
-      );
-      case '➕': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-        </svg>
-      );
-      case '💰': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
-        </svg>
-      );
-      case '📨': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-        </svg>
-      );
-      case '📊': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
-      );
-      case '⏱️': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      );
-      case '◀': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-        </svg>
-      );
-      case '▶': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-        </svg>
-      );
-      case '✕': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-        </svg>
-      );
-      case '⚠️': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z" />
-        </svg>
-      );
-      case '✅': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      );
-      case '❌': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-      );
-      case '👑': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
-        </svg>
-      );
-      case '🏥': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-        </svg>
-      );
-      case '👶': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-        </svg>
-      );
-      case '👨': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-        </svg>
-      );
-      case '📋': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-        </svg>
-      );
-      case '📄': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-      );
-      case '🔄': return (
-        <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-        </svg>
-      );
-      default: return <span className={iconClass}>•</span>;
-    }
-  };
-
   // Charger les congés à valider
   const fetchCongesAValider = useCallback(async () => {
     if (!estResponsable) return;
     
     try {
       setLoadingValidation(true);
-      console.log("🌐 Appel API /conges/a-valider...");
-      
       const response = await api.get("/conges/a-valider");
-      console.log("✅ Réponse congés à valider:", response.data);
       
       if (response.data.success) {
         setCongesAValider(response.data.conges || []);
-        console.log(`📋 ${response.data.conges?.length || 0} congés à valider chargés`);
-      } else {
-        console.warn("⚠️ Réponse sans succès:", response.data);
       }
     } catch (error) {
-      console.error("❌ Erreur chargement congés à valider:", error);
-      if (error.response) {
-        console.error("📋 Détails erreur:", error.response.data);
-      }
+      // Error handled silently
     } finally {
       setLoadingValidation(false);
     }
@@ -168,50 +50,34 @@ export default function MesConges() {
   // Vérifier si l'utilisateur est responsable
   const verifierStatutResponsable = useCallback(async () => {
     try {
-      console.log("🔍 Début vérification statut responsable...");
-      
       // 1. Récupérer les données utilisateur
       let userData;
       try {
         const response = await api.get("/users/me");
         userData = response.data;
-        console.log("✅ Données utilisateur:", {
-          id: userData._id || userData.id,
-          nom: userData.nom,
-          prenom: userData.prenom,
-          role: userData.role
-        });
       } catch (error) {
-        console.error("❌ Impossible de récupérer les données utilisateur:", error);
         return;
       }
 
       if (!userData) {
-        console.error("❌ Aucune donnée utilisateur récupérée");
         return;
       }
 
       // 2. Récupérer l'ID utilisateur de manière sécurisée
       const userId = (userData._id || userData.id).toString();
-      console.log("🔑 ID Utilisateur à rechercher:", userId);
 
       // 3. Récupérer tous les services
       let allServices = [];
       try {
         const servicesResponse = await api.get("/services");
         allServices = servicesResponse.data.services || [];
-        console.log(`🏢 ${allServices.length} services chargés`);
       } catch (error) {
-        console.error("❌ Erreur chargement services:", error);
         return;
       }
 
       // 4. Vérification des services
-      console.log("🔍 Analyse détaillée des services:");
-      
       const servicesResponsable = allServices.filter(service => {
         if (!service.responsable) {
-          console.log(`   ❌ ${service.nomService}: PAS DE RESPONSABLE`);
           return false;
         }
 
@@ -219,55 +85,32 @@ export default function MesConges() {
         let responsableId;
         
         if (typeof service.responsable === 'object' && service.responsable._id) {
-          // Cas 1: Responsable peuplé (objet avec _id)
           responsableId = service.responsable._id.toString();
-          console.log(`   📋 ${service.nomService}: Responsable objet -> ${responsableId}`);
         } else if (typeof service.responsable === 'string') {
-          // Cas 2: Responsable comme string ID
           responsableId = service.responsable;
-          console.log(`   📋 ${service.nomService}: Responsable string -> ${responsableId}`);
         } else {
-          console.log(`   ❓ ${service.nomService}: Format responsable inconnu:`, service.responsable);
           return false;
         }
 
-        const isResponsable = responsableId === userId;
-        
-        if (isResponsable) {
-          console.log(`   🎯 ${service.nomService}: JE SUIS RESPONSABLE !`);
-        } else {
-          console.log(`   ❌ ${service.nomService}: Responsable ID ${responsableId} ≠ Mon ID ${userId}`);
-        }
-        
-        return isResponsable;
+        return responsableId === userId;
       });
 
       const estResponsableService = servicesResponsable.length > 0;
-      
-      console.log("🎯 RÉSULTAT FINAL - Est responsable:", estResponsableService);
-      console.log("📋 Services où je suis responsable:", servicesResponsable.map(s => s.nomService));
-      
       setEstResponsable(estResponsableService);
 
       // 5. Si responsable, charger les congés à valider
       if (estResponsableService) {
-        console.log("📥 Chargement des congés à valider...");
         await fetchCongesAValider();
-      } else {
-        console.log("👤 Je ne suis responsable d'aucun service");
       }
 
     } catch (error) {
-      console.error("❌ Erreur vérification statut responsable:", error);
-      console.error("📋 Stack trace:", error.stack);
+      // Error handled silently
     }
   }, [fetchCongesAValider]);
 
   // Valider ou rejeter un congé
   const traiterConge = async (congeId, statut) => {
     try {
-      console.log(`🔄 Traitement congé ${congeId} -> ${statut}`);
-      
       await api.put(`/conges/${congeId}/statut`, { statut });
       alert(`Congé ${statut.toLowerCase()} avec succès`);
       
@@ -277,11 +120,10 @@ export default function MesConges() {
       await fetchSoldes();
       
     } catch (error) {
-      console.error(`❌ Erreur ${statut} congé:`, error);
       const errorMessage = error.response?.data?.message || error.message;
       
       if (errorMessage.includes("conflit") || errorMessage.includes("Conflit")) {
-        alert(`❌ Impossible d'approuver : ${errorMessage}\n\nL'employé a déjà un congé sur cette période.`);
+        alert(`Impossible d'approuver : ${errorMessage}\n\nL'employé a déjà un congé sur cette période.`);
       } else {
         alert(`Erreur lors de la mise à jour: ${errorMessage}`);
       }
@@ -321,7 +163,6 @@ export default function MesConges() {
         congesExistants: response.data.congesExistants || []
       });
     } catch (error) {
-      console.error("❌ Erreur vérification disponibilité:", error);
       setDisponibilite({
         disponible: null,
         message: "Erreur lors de la vérification des dates",
@@ -337,10 +178,7 @@ export default function MesConges() {
       setLoading(true);
       setError(null);
       
-      console.log("🌐 Chargement des congés salarié...");
       const res = await api.get("/conges/mes-conges");
-      
-      console.log("✅ Réponse salarié:", res.data);
       
       if (res.data.success) {
         setConges(res.data.conges || []);
@@ -350,7 +188,6 @@ export default function MesConges() {
       }
       
     } catch (err) {
-      console.error("❌ Erreur chargement congés:", err);
       setError(err.response?.data?.message || err.message);
     } finally {
       setLoading(false);
@@ -359,24 +196,17 @@ export default function MesConges() {
 
   const fetchSoldes = useCallback(async () => {
     try {
-      console.log("🔄 Chargement des soldes...");
       const res = await api.get("/conges/mes-soldes");
       setSoldes(res.data);
-      console.log("✅ Soldes chargés:", res.data);
     } catch (err) {
-      console.error("❌ Erreur chargement soldes:", err);
+      // Error handled silently
     }
   }, []);
 
   // EFFETS
   useEffect(() => { 
-    console.log("🚀 Composant MesConges monté");
     verifierStatutResponsable();
   }, [verifierStatutResponsable]);
-
-  useEffect(() => {
-    console.log("🔄 Mise à jour statut responsable:", estResponsable);
-  }, [estResponsable]);
 
   useEffect(() => { 
     fetchConges();
@@ -426,12 +256,8 @@ export default function MesConges() {
       return;
     }
 
-    const joursDemandes = calculerJoursDemandes();
-    console.log("📅 Jours demandés:", joursDemandes);
-
     try {
-      const response = await api.post("/conges", form);
-      console.log("✅ Réponse création congé:", response.data);
+      await api.post("/conges", form);
       
       alert("Demande de congé envoyée avec succès");
       
@@ -446,8 +272,6 @@ export default function MesConges() {
       fetchConges();
       fetchSoldes();
     } catch (err) {
-      console.error("❌ Erreur demande congé:", err);
-      
       const errorMessage = err.response?.data?.message || "Erreur lors de la demande de congé";
       
       if (errorMessage.includes("Conflit de dates") || errorMessage.includes("conflit")) {
@@ -564,7 +388,9 @@ export default function MesConges() {
               }}
               className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg transition-colors flex items-center gap-2 mx-auto"
             >
-              {getIcon('🔄')}
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
               Réessayer
             </button>
           </div>
@@ -578,11 +404,15 @@ export default function MesConges() {
       <div className="max-w-7xl mx-auto">
         {/* En-tête principal */}
         <div className="flex items-center gap-3 mb-6">
-          {getIcon('📅', true)}
+          <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
           <h1 className="text-2xl font-bold text-gray-800">Gestion des Congés</h1>
           {estResponsable && (
             <span className="inline-flex items-center gap-1 px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm font-medium">
-              {getIcon('👑')}
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
               Responsable
             </span>
           )}
@@ -605,7 +435,21 @@ export default function MesConges() {
                     : 'text-gray-600 hover:bg-gray-100'
                 } font-medium flex items-center justify-center gap-2`}
               >
-                {getIcon(tab.icon)}
+                {tab.icon === '💰' && (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                  </svg>
+                )}
+                {tab.icon === '📊' && (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                )}
+                {tab.icon === '👑' && (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                  </svg>
+                )}
                 {tab.label}
                 {tab.key === 'validation' && congesAValider.length > 0 && (
                   <span className="bg-red-500 text-white px-2 py-1 rounded-full text-xs font-bold">
@@ -623,7 +467,9 @@ export default function MesConges() {
             onClick={openModal}
             className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-medium transition-colors flex items-center gap-2"
           >
-            {getIcon('➕')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
             Demander un congé
           </button>
         </div>
@@ -634,14 +480,18 @@ export default function MesConges() {
             <div className="bg-white rounded-lg border border-gray-200 shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
               <div className="flex justify-between items-center p-6 border-b border-gray-200">
                 <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
-                  {getIcon('➕')}
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                  </svg>
                   Nouvelle demande de congé
                 </h3>
                 <button
                   onClick={closeModal}
                   className="text-gray-400 hover:text-gray-600 transition-colors"
                 >
-                  {getIcon('✕')}
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
                 </button>
               </div>
               
@@ -713,7 +563,9 @@ export default function MesConges() {
                     {form.dateDebut && form.dateFin && (
                       <div className="bg-blue-50 p-3 rounded-lg w-full border border-blue-200">
                         <div className="text-sm text-blue-700 flex items-center gap-2">
-                          {getIcon('⏱️')}
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                          </svg>
                           <strong>{calculerJoursDemandes()} jour(s)</strong>
                         </div>
                       </div>
@@ -787,7 +639,9 @@ export default function MesConges() {
                       </div>
                     ) : (
                       <>
-                        {getIcon('📨')}
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                        </svg>
                         Envoyer la demande
                       </>
                     )}
@@ -802,7 +656,9 @@ export default function MesConges() {
         {activeTab === 'soldes' && soldes && (
           <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-6">
             <h3 className="text-xl font-semibold text-gray-800 mb-6 flex items-center gap-2">
-              {getIcon('💰')}
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+              </svg>
               Mes soldes de congé
             </h3>
             
@@ -811,7 +667,9 @@ export default function MesConges() {
               <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
                 <div className="flex items-center mb-4">
                   <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 mr-4">
-                    {getIcon('📅')}
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-800 mb-1">Congés Annuels</h4>
@@ -835,7 +693,9 @@ export default function MesConges() {
               <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
                 <div className="flex items-center mb-4">
                   <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center text-purple-600 mr-4">
-                    {getIcon('🏥')}
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-800 mb-1">Congés Maladie</h4>
@@ -859,7 +719,9 @@ export default function MesConges() {
               <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
                 <div className="flex items-center mb-4">
                   <div className="w-12 h-12 bg-pink-100 rounded-full flex items-center justify-center text-pink-600 mr-4">
-                    {getIcon('👶')}
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                    </svg>
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-800 mb-1">Maternité</h4>
@@ -883,7 +745,9 @@ export default function MesConges() {
               <div className="bg-gray-50 p-6 rounded-lg border border-gray-200">
                 <div className="flex items-center mb-4">
                   <div className="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 mr-4">
-                    {getIcon('👨')}
+                    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-800 mb-1">Paternité</h4>
@@ -911,7 +775,9 @@ export default function MesConges() {
           <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
             <div className="p-6 border-b border-gray-200">
               <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
-                {getIcon('📋')}
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
                 Historique de mes congés
               </h3>
             </div>
@@ -923,7 +789,11 @@ export default function MesConges() {
               </div>
             ) : conges.length === 0 ? (
               <div className="text-center py-16 text-gray-500">
-                <div className="text-4xl mb-4">📭</div>
+                <div className="flex justify-center mb-4">
+                  <svg className="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </div>
                 <p className="text-lg">Aucune demande de congé pour le moment</p>
               </div>
             ) : (
@@ -932,7 +802,9 @@ export default function MesConges() {
                 {conges.length > 0 && (
                   <div className="bg-gray-50 p-4 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-4">
                     <div className="text-gray-600 text-sm flex items-center gap-2">
-                      {getIcon('📊')}
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                      </svg>
                       Affichage de {indexOfFirstConge + 1} à {Math.min(indexOfLastConge, conges.length)} sur {conges.length} congé(s)
                     </div>
                     
@@ -946,7 +818,9 @@ export default function MesConges() {
                             : 'bg-white text-gray-700 hover:bg-gray-50'
                         }`}
                       >
-                        {getIcon('◀')}
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                        </svg>
                         Précédent
                       </button>
 
@@ -976,7 +850,9 @@ export default function MesConges() {
                         }`}
                       >
                         Suivant
-                        {getIcon('▶')}
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
                       </button>
                     </div>
                   </div>
@@ -1053,7 +929,9 @@ export default function MesConges() {
           <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
             <div className="p-6 border-b border-gray-200">
               <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
-                {getIcon('👑')}
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                </svg>
                 Congés à valider ({congesAValider.length})
               </h3>
               <p className="text-gray-600 mt-2">
@@ -1082,7 +960,9 @@ export default function MesConges() {
                 {congesAValider.length > 0 && (
                   <div className="bg-gray-50 p-4 border-b border-gray-200 flex flex-col sm:flex-row justify-between items-center gap-4">
                     <div className="text-gray-600 text-sm flex items-center gap-2">
-                      {getIcon('📊')}
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                      </svg>
                       Affichage de {indexOfFirstCongeValidation + 1} à {Math.min(indexOfLastCongeValidation, congesAValider.length)} sur {congesAValider.length} congé(s) à valider
                     </div>
                     
@@ -1096,7 +976,9 @@ export default function MesConges() {
                             : 'bg-white text-gray-700 hover:bg-gray-50'
                         }`}
                       >
-                        {getIcon('◀')}
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                        </svg>
                         Précédent
                       </button>
 
@@ -1126,7 +1008,9 @@ export default function MesConges() {
                         }`}
                       >
                         Suivant
-                        {getIcon('▶')}
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                        </svg>
                       </button>
                     </div>
                   </div>

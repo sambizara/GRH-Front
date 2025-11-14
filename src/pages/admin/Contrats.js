@@ -18,7 +18,7 @@ export default function Contrats() {
 
   const [activeTab, setActiveTab] = useState('tous');
   const [currentPage, setCurrentPage] = useState(1);
-  const [contratsPerPage, setContratsPerPage] = useState(10);
+  const [contratsPerPage] = useState(4);
 
   // États pour les notifications d'expiration
   const [expiringContrats, setExpiringContrats] = useState({
@@ -44,106 +44,6 @@ export default function Contrats() {
     salaire: "",
     service: ""
   });
-
-  // Fonction pour générer les icônes Tailwind
-  const getIcon = (iconName, isLarge = false) => {
-    const iconClass = `w-5 h-5 ${isLarge ? 'w-6 h-6' : ''}`;
-    
-    switch(iconName) {
-      case '📄': // PDF / Contrats
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-        );
-      case '🔔': // Alertes
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM10.24 8.56a5.97 5.97 0 01-3.78-4.26A2 2 0 114 4.75a9.97 9.97 0 005.24 8.56 2 2 0 111.52 0 9.97 9.97 0 005.24-8.56 2 2 0 11-2.46 2.35 5.97 5.97 0 01-3.78 4.26L10 14l-.76-5.44z" />
-          </svg>
-        );
-      case '➕': // Ajouter
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-        );
-      case '🔍': // Recherche
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        );
-      case '✏️': // Modifier
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-          </svg>
-        );
-      case '🗑️': // Supprimer
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-          </svg>
-        );
-      case '📊': // Statistiques
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-        );
-      case '🔄': // Actualiser
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-        );
-      case '◀': // Précédent
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        );
-      case '▶': // Suivant
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        );
-      case '✕': // Fermer
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        );
-      case '🚨': // Urgent
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
-          </svg>
-        );
-      case '⚠️': // Avertissement
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
-      case '📅': // Calendrier
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-        );
-      case '🎉': // Succès
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-          </svg>
-        );
-      default:
-        return <span className={iconClass}>•</span>;
-    }
-  };
 
   // Fonctions de filtrage et pagination
   const getFilteredContrats = () => {
@@ -216,7 +116,6 @@ export default function Contrats() {
       }
       
     } catch (error) {
-      console.error("Erreur chargement contrats:", error);
       setError(error.response?.data?.message || error.message);
     }
   };
@@ -229,7 +128,7 @@ export default function Contrats() {
       );
       setUsers(filteredUsers);
     } catch (error) {
-      console.error("Erreur chargement utilisateurs:", error);
+      alert("Erreur lors du chargement des utilisateurs");
     }
   };
 
@@ -238,73 +137,62 @@ export default function Contrats() {
       const response = await api.get("/services");
       setServices(response.data.services || response.data || []);
     } catch (error) {
-      console.error("Erreur chargement des services:", error);
       setServices([]);
     }
   };
 
-  // 🔹 Charger les contrats expirants - CORRECTION
-const fetchExpiringContrats = async () => {
-  try {
-    // CORRECTION : Utiliser la bonne URL
-    const response = await api.get("/contrats/notifications/expiring-contrats");
-    if (response.data.success) {
-      setExpiringContrats(response.data.contratsExpiring || {
+  const fetchExpiringContrats = async () => {
+    try {
+      const response = await api.get("/contrats/notifications/expiring-contrats");
+      if (response.data.success) {
+        setExpiringContrats(response.data.contratsExpiring || {
+          dans7Jours: [],
+          dans15Jours: [],
+          dans30Jours: []
+        });
+      }
+    } catch (error) {
+      setExpiringContrats({
         dans7Jours: [],
         dans15Jours: [],
         dans30Jours: []
       });
     }
-  } catch (error) {
-    console.error("Erreur chargement contrats expirants:", error);
-    // Valeurs par défaut en cas d'erreur
-    setExpiringContrats({
-      dans7Jours: [],
-      dans15Jours: [],
-      dans30Jours: []
-    });
-  }
-};
+  };
 
-// 🔹 Charger les statistiques d'expiration - CORRECTION
-const fetchExpirationStats = async () => {
-  try {
-    // CORRECTION : Utiliser la bonne URL
-    const response = await api.get("/contrats/notifications/expiration-stats");
-    if (response.data.success) {
-      setExpirationStats(response.data.stats || {
+  const fetchExpirationStats = async () => {
+    try {
+      const response = await api.get("/contrats/notifications/expiration-stats");
+      if (response.data.success) {
+        setExpirationStats(response.data.stats || {
+          expiresDans7Jours: 0,
+          expiresDans15Jours: 0,
+          expiresDans30Jours: 0,
+          totalExpirant: 0
+        });
+      }
+    } catch (error) {
+      setExpirationStats({
         expiresDans7Jours: 0,
         expiresDans15Jours: 0,
         expiresDans30Jours: 0,
         totalExpirant: 0
       });
     }
-  } catch (error) {
-    console.error("Erreur chargement statistiques:", error);
-    // Valeurs par défaut en cas d'erreur
-    setExpirationStats({
-      expiresDans7Jours: 0,
-      expiresDans15Jours: 0,
-      expiresDans30Jours: 0,
-      totalExpirant: 0
-    });
-  }
-};
+  };
 
-// 🔹 Forcer la vérification des notifications - CORRECTION
-const forceCheckNotifications = async () => {
-  try {
-    // CORRECTION : Utiliser la bonne URL
-    const response = await api.post("/contrats/notifications/check-notifications");
-    if (response.data.success) {
-      alert(response.data.message);
-      fetchExpiringContrats();
-      fetchExpirationStats();
+  const forceCheckNotifications = async () => {
+    try {
+      const response = await api.post("/contrats/notifications/check-notifications");
+      if (response.data.success) {
+        alert(response.data.message);
+        fetchExpiringContrats();
+        fetchExpirationStats();
+      }
+    } catch (error) {
+      alert("Erreur lors de la vérification des notifications");
     }
-  } catch (error) {
-    console.error("Erreur vérification notifications:", error);
-  }
-};
+  };
 
   // Obtenir les postes disponibles pour un service
   const getPostesByService = (serviceId) => {
@@ -312,7 +200,7 @@ const forceCheckNotifications = async () => {
     return service?.postes || [];
   };
 
-  // 🔹 Télécharger PDF d'un contrat
+  // Télécharger PDF d'un contrat
   const downloadContratPDF = async (contratId) => {
     try {
       const response = await api.get(`/pdf/contrats/${contratId}`, {
@@ -328,12 +216,11 @@ const forceCheckNotifications = async () => {
       link.remove();
       
     } catch (error) {
-      console.error("Erreur téléchargement PDF:", error);
       alert("Erreur lors du téléchargement du PDF");
     }
   };
 
-  // 🔹 Télécharger liste PDF
+  // Télécharger liste PDF
   const downloadContratsListPDF = async () => {
     try {
       const queryParams = new URLSearchParams();
@@ -354,7 +241,6 @@ const forceCheckNotifications = async () => {
       link.remove();
       
     } catch (error) {
-      console.error("Erreur téléchargement liste PDF:", error);
       alert("Erreur lors du téléchargement de la liste PDF");
     }
   };
@@ -469,8 +355,6 @@ const forceCheckNotifications = async () => {
         service: form.service
       };
 
-      console.log("📤 Données envoyées:", contratData);
-
       let response;
       if (editingContrat) {
         response = await api.put(`/contrats/${editingContrat._id}`, contratData);
@@ -489,8 +373,6 @@ const forceCheckNotifications = async () => {
       }
 
     } catch (error) {
-      console.error("❌ Erreur détaillée:", error);
-      
       let errorMessage = "Erreur lors de l'opération";
       
       if (error.response?.data?.message) {
@@ -544,7 +426,6 @@ const forceCheckNotifications = async () => {
         throw new Error(response.data.message);
       }
     } catch (error) {
-      console.error("Erreur suppression:", error);
       alert(error.response?.data?.message || error.message || "Erreur lors de la suppression");
     }
   };
@@ -618,7 +499,9 @@ const forceCheckNotifications = async () => {
             onClick={() => setShowExpiringModal(true)}
             className="relative bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
           >
-            {getIcon('🔔')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM10.24 8.56a5.97 5.97 0 01-3.78-4.26A2 2 0 114 4.75a9.97 9.97 0 005.24 8.56 2 2 0 111.52 0 9.97 9.97 0 005.24-8.56 2 2 0 11-2.46 2.35 5.97 5.97 0 01-3.78 4.26L10 14l-.76-5.44z" />
+            </svg>
             Alertes Contrats
             {expirationStats.totalExpirant > 0 && (
               <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-6 w-6 flex items-center justify-center">
@@ -632,7 +515,9 @@ const forceCheckNotifications = async () => {
             onClick={downloadContratsListPDF}
             className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
           >
-            {getIcon('📄')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
             Exporter PDF
           </button>
 
@@ -646,7 +531,9 @@ const forceCheckNotifications = async () => {
               className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-gray-500"
             />
             <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
-              {getIcon('🔍')}
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
             </div>
           </div>
 
@@ -654,7 +541,9 @@ const forceCheckNotifications = async () => {
             onClick={handleAddContrat}
             className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors"
           >
-            {getIcon('➕')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            </svg>
             Nouveau contrat
           </button>
         </div>
@@ -663,23 +552,31 @@ const forceCheckNotifications = async () => {
       {/* MODAL FORMULAIRE */}
       {showModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl">
             <div className="bg-gray-600 text-white px-6 py-4">
               <div className="flex justify-between items-center">
                 <h2 className="text-xl font-semibold flex items-center gap-2">
-                  {getIcon(editingContrat ? '✏️' : '➕')}
+                  {editingContrat ? (
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                  ) : (
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                    </svg>
+                  )}
                   {editingContrat ? "Modifier le contrat" : "Ajouter un nouveau contrat"}
                 </h2>
                 <button
                   onClick={resetForm}
-                  className="text-white hover:text-gray-200"
+                  className="text-white hover:text-gray-200 text-2xl font-bold"
                 >
-                  {getIcon('✕')}
+                  ×
                 </button>
               </div>
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-80px)]">
+            <div className="p-6">
               <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Utilisateur *</label>
@@ -863,12 +760,14 @@ const forceCheckNotifications = async () => {
       {/* MODAL ALERTES CONTRATS EXPIRANTS */}
       {showExpiringModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-6xl max-h-[90vh] overflow-hidden">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-6xl">
             <div className="bg-orange-500 text-white px-6 py-4">
               <div className="flex justify-between items-center">
                 <div>
                   <h3 className="text-xl font-semibold flex items-center gap-2">
-                    {getIcon('🔔')}
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 17h5l-5 5v-5zM10.24 8.56a5.97 5.97 0 01-3.78-4.26A2 2 0 114 4.75a9.97 9.97 0 005.24 8.56 2 2 0 111.52 0 9.97 9.97 0 005.24-8.56 2 2 0 11-2.46 2.35 5.97 5.97 0 01-3.78 4.26L10 14l-.76-5.44z" />
+                    </svg>
                     Alertes - Contrats arrivant à expiration
                   </h3>
                   <p className="text-orange-100 text-sm">
@@ -881,20 +780,22 @@ const forceCheckNotifications = async () => {
                     className="bg-orange-600 hover:bg-orange-700 text-white px-3 py-1 rounded text-sm flex items-center gap-1"
                     title="Forcer la vérification"
                   >
-                    {getIcon('🔄')}
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
                     Vérifier
                   </button>
                   <button
                     onClick={() => setShowExpiringModal(false)}
-                    className="text-white hover:text-orange-200"
+                    className="text-white hover:text-orange-200 text-2xl font-bold"
                   >
-                    {getIcon('✕')}
+                    ×
                   </button>
                 </div>
               </div>
             </div>
 
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-80px)]">
+            <div className="p-6">
               {/* Statistiques */}
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
                 <div className="bg-red-50 border border-red-200 rounded-lg p-4 text-center">
@@ -926,68 +827,72 @@ const forceCheckNotifications = async () => {
                   <div className="border border-red-200 rounded-lg">
                     <div className="bg-red-500 text-white px-4 py-3">
                       <h4 className="font-semibold flex items-center gap-2">
-                        {getIcon('🚨')}
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+                        </svg>
                         URGENT - Expire dans 7 jours ({expiringContrats.dans7Jours.length})
                       </h4>
                     </div>
                     <div className="p-4">
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                          <thead>
-                            <tr className="bg-red-50">
-                              <th className="px-3 py-2 text-left text-red-800">Employé</th>
-                              <th className="px-3 py-2 text-left text-red-800">Contrat</th>
-                              <th className="px-3 py-2 text-left text-red-800">Service</th>
-                              <th className="px-3 py-2 text-left text-red-800">Expire le</th>
-                              <th className="px-3 py-2 text-left text-red-800">Jours restants</th>
-                              <th className="px-3 py-2 text-left text-red-800">Actions</th>
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="bg-red-50">
+                            <th className="px-3 py-2 text-left text-red-800">Employé</th>
+                            <th className="px-3 py-2 text-left text-red-800">Contrat</th>
+                            <th className="px-3 py-2 text-left text-red-800">Service</th>
+                            <th className="px-3 py-2 text-left text-red-800">Expire le</th>
+                            <th className="px-3 py-2 text-left text-red-800">Jours restants</th>
+                            <th className="px-3 py-2 text-left text-red-800">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {expiringContrats.dans7Jours.map((contrat, index) => (
+                            <tr key={index} className="border-b border-red-100">
+                              <td className="px-3 py-2">
+                                <div className="font-medium">{contrat.user}</div>
+                                <div className="text-xs text-gray-500">{contrat.userMatricule}</div>
+                              </td>
+                              <td className="px-3 py-2">
+                                <span className="inline-block bg-red-100 text-red-800 px-2 py-1 rounded text-xs">
+                                  {contrat.typeContrat}
+                                </span>
+                              </td>
+                              <td className="px-3 py-2">{contrat.service}</td>
+                              <td className="px-3 py-2 font-medium text-red-600">
+                                {new Date(contrat.dateFin).toLocaleDateString('fr-FR')}
+                              </td>
+                              <td className="px-3 py-2">
+                                <span className="inline-block bg-red-500 text-white px-2 py-1 rounded text-xs font-bold">
+                                  {contrat.joursRestants} jour(s)
+                                </span>
+                              </td>
+                              <td className="px-3 py-2">
+                                <button
+                                  onClick={() => downloadContratPDF(contrat.contratId)}
+                                  className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs mr-2 flex items-center gap-1"
+                                >
+                                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                  </svg>
+                                  PDF
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    const foundContrat = contrats.find(c => c._id === contrat.contratId);
+                                    if (foundContrat) handleEdit(foundContrat);
+                                  }}
+                                  className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
+                                >
+                                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                  </svg>
+                                  Modifier
+                                </button>
+                              </td>
                             </tr>
-                          </thead>
-                          <tbody>
-                            {expiringContrats.dans7Jours.map((contrat, index) => (
-                              <tr key={index} className="border-b border-red-100">
-                                <td className="px-3 py-2">
-                                  <div className="font-medium">{contrat.user}</div>
-                                  <div className="text-xs text-gray-500">{contrat.userMatricule}</div>
-                                </td>
-                                <td className="px-3 py-2">
-                                  <span className="inline-block bg-red-100 text-red-800 px-2 py-1 rounded text-xs">
-                                    {contrat.typeContrat}
-                                  </span>
-                                </td>
-                                <td className="px-3 py-2">{contrat.service}</td>
-                                <td className="px-3 py-2 font-medium text-red-600">
-                                  {new Date(contrat.dateFin).toLocaleDateString('fr-FR')}
-                                </td>
-                                <td className="px-3 py-2">
-                                  <span className="inline-block bg-red-500 text-white px-2 py-1 rounded text-xs font-bold">
-                                    {contrat.joursRestants} jour(s)
-                                  </span>
-                                </td>
-                                <td className="px-3 py-2">
-                                  <button
-                                    onClick={() => downloadContratPDF(contrat.contratId)}
-                                    className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs mr-2 flex items-center gap-1"
-                                  >
-                                    {getIcon('📄')}
-                                    PDF
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      const foundContrat = contrats.find(c => c._id === contrat.contratId);
-                                      if (foundContrat) handleEdit(foundContrat);
-                                    }}
-                                    className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
-                                  >
-                                    {getIcon('✏️')}
-                                    Modifier
-                                  </button>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 )}
@@ -997,68 +902,72 @@ const forceCheckNotifications = async () => {
                   <div className="border border-orange-200 rounded-lg">
                     <div className="bg-orange-500 text-white px-4 py-3">
                       <h4 className="font-semibold flex items-center gap-2">
-                        {getIcon('⚠️')}
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
                         RAPPEL - Expire dans 15 jours ({expiringContrats.dans15Jours.length})
                       </h4>
                     </div>
                     <div className="p-4">
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                          <thead>
-                            <tr className="bg-orange-50">
-                              <th className="px-3 py-2 text-left text-orange-800">Employé</th>
-                              <th className="px-3 py-2 text-left text-orange-800">Contrat</th>
-                              <th className="px-3 py-2 text-left text-orange-800">Service</th>
-                              <th className="px-3 py-2 text-left text-orange-800">Expire le</th>
-                              <th className="px-3 py-2 text-left text-orange-800">Jours restants</th>
-                              <th className="px-3 py-2 text-left text-orange-800">Actions</th>
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="bg-orange-50">
+                            <th className="px-3 py-2 text-left text-orange-800">Employé</th>
+                            <th className="px-3 py-2 text-left text-orange-800">Contrat</th>
+                            <th className="px-3 py-2 text-left text-orange-800">Service</th>
+                            <th className="px-3 py-2 text-left text-orange-800">Expire le</th>
+                            <th className="px-3 py-2 text-left text-orange-800">Jours restants</th>
+                            <th className="px-3 py-2 text-left text-orange-800">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {expiringContrats.dans15Jours.map((contrat, index) => (
+                            <tr key={index} className="border-b border-orange-100">
+                              <td className="px-3 py-2">
+                                <div className="font-medium">{contrat.user}</div>
+                                <div className="text-xs text-gray-500">{contrat.userMatricule}</div>
+                              </td>
+                              <td className="px-3 py-2">
+                                <span className="inline-block bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs">
+                                  {contrat.typeContrat}
+                                </span>
+                              </td>
+                              <td className="px-3 py-2">{contrat.service}</td>
+                              <td className="px-3 py-2 font-medium text-orange-600">
+                                {new Date(contrat.dateFin).toLocaleDateString('fr-FR')}
+                              </td>
+                              <td className="px-3 py-2">
+                                <span className="inline-block bg-orange-500 text-white px-2 py-1 rounded text-xs font-bold">
+                                  {contrat.joursRestants} jour(s)
+                                </span>
+                              </td>
+                              <td className="px-3 py-2">
+                                <button
+                                  onClick={() => downloadContratPDF(contrat.contratId)}
+                                  className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs mr-2 flex items-center gap-1"
+                                >
+                                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                  </svg>
+                                  PDF
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    const foundContrat = contrats.find(c => c._id === contrat.contratId);
+                                    if (foundContrat) handleEdit(foundContrat);
+                                  }}
+                                  className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
+                                >
+                                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                  </svg>
+                                  Modifier
+                                </button>
+                              </td>
                             </tr>
-                          </thead>
-                          <tbody>
-                            {expiringContrats.dans15Jours.map((contrat, index) => (
-                              <tr key={index} className="border-b border-orange-100">
-                                <td className="px-3 py-2">
-                                  <div className="font-medium">{contrat.user}</div>
-                                  <div className="text-xs text-gray-500">{contrat.userMatricule}</div>
-                                </td>
-                                <td className="px-3 py-2">
-                                  <span className="inline-block bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs">
-                                    {contrat.typeContrat}
-                                  </span>
-                                </td>
-                                <td className="px-3 py-2">{contrat.service}</td>
-                                <td className="px-3 py-2 font-medium text-orange-600">
-                                  {new Date(contrat.dateFin).toLocaleDateString('fr-FR')}
-                                </td>
-                                <td className="px-3 py-2">
-                                  <span className="inline-block bg-orange-500 text-white px-2 py-1 rounded text-xs font-bold">
-                                    {contrat.joursRestants} jour(s)
-                                  </span>
-                                </td>
-                                <td className="px-3 py-2">
-                                  <button
-                                    onClick={() => downloadContratPDF(contrat.contratId)}
-                                    className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs mr-2 flex items-center gap-1"
-                                  >
-                                    {getIcon('📄')}
-                                    PDF
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      const foundContrat = contrats.find(c => c._id === contrat.contratId);
-                                      if (foundContrat) handleEdit(foundContrat);
-                                    }}
-                                    className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
-                                  >
-                                    {getIcon('✏️')}
-                                    Modifier
-                                  </button>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 )}
@@ -1068,75 +977,83 @@ const forceCheckNotifications = async () => {
                   <div className="border border-yellow-200 rounded-lg">
                     <div className="bg-yellow-500 text-white px-4 py-3">
                       <h4 className="font-semibold flex items-center gap-2">
-                        {getIcon('📅')}
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
                         INFORMATION - Expire dans 30 jours ({expiringContrats.dans30Jours.length})
                       </h4>
                     </div>
                     <div className="p-4">
-                      <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
-                          <thead>
-                            <tr className="bg-yellow-50">
-                              <th className="px-3 py-2 text-left text-yellow-800">Employé</th>
-                              <th className="px-3 py-2 text-left text-yellow-800">Contrat</th>
-                              <th className="px-3 py-2 text-left text-yellow-800">Service</th>
-                              <th className="px-3 py-2 text-left text-yellow-800">Expire le</th>
-                              <th className="px-3 py-2 text-left text-yellow-800">Jours restants</th>
-                              <th className="px-3 py-2 text-left text-yellow-800">Actions</th>
+                      <table className="w-full text-sm">
+                        <thead>
+                          <tr className="bg-yellow-50">
+                            <th className="px-3 py-2 text-left text-yellow-800">Employé</th>
+                            <th className="px-3 py-2 text-left text-yellow-800">Contrat</th>
+                            <th className="px-3 py-2 text-left text-yellow-800">Service</th>
+                            <th className="px-3 py-2 text-left text-yellow-800">Expire le</th>
+                            <th className="px-3 py-2 text-left text-yellow-800">Jours restants</th>
+                            <th className="px-3 py-2 text-left text-yellow-800">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {expiringContrats.dans30Jours.map((contrat, index) => (
+                            <tr key={index} className="border-b border-yellow-100">
+                              <td className="px-3 py-2">
+                                <div className="font-medium">{contrat.user}</div>
+                                <div className="text-xs text-gray-500">{contrat.userMatricule}</div>
+                              </td>
+                              <td className="px-3 py-2">
+                                <span className="inline-block bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs">
+                                  {contrat.typeContrat}
+                                </span>
+                              </td>
+                              <td className="px-3 py-2">{contrat.service}</td>
+                              <td className="px-3 py-2 font-medium text-yellow-600">
+                                {new Date(contrat.dateFin).toLocaleDateString('fr-FR')}
+                              </td>
+                              <td className="px-3 py-2">
+                                <span className="inline-block bg-yellow-500 text-white px-2 py-1 rounded text-xs font-bold">
+                                  {contrat.joursRestants} jour(s)
+                                </span>
+                              </td>
+                              <td className="px-3 py-2">
+                                <button
+                                  onClick={() => downloadContratPDF(contrat.contratId)}
+                                  className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs mr-2 flex items-center gap-1"
+                                >
+                                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                  </svg>
+                                  PDF
+                                </button>
+                                <button
+                                  onClick={() => {
+                                    const foundContrat = contrats.find(c => c._id === contrat.contratId);
+                                    if (foundContrat) handleEdit(foundContrat);
+                                  }}
+                                  className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
+                                >
+                                  <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                  </svg>
+                                  Modifier
+                                </button>
+                              </td>
                             </tr>
-                          </thead>
-                          <tbody>
-                            {expiringContrats.dans30Jours.map((contrat, index) => (
-                              <tr key={index} className="border-b border-yellow-100">
-                                <td className="px-3 py-2">
-                                  <div className="font-medium">{contrat.user}</div>
-                                  <div className="text-xs text-gray-500">{contrat.userMatricule}</div>
-                                </td>
-                                <td className="px-3 py-2">
-                                  <span className="inline-block bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-xs">
-                                    {contrat.typeContrat}
-                                  </span>
-                                </td>
-                                <td className="px-3 py-2">{contrat.service}</td>
-                                <td className="px-3 py-2 font-medium text-yellow-600">
-                                  {new Date(contrat.dateFin).toLocaleDateString('fr-FR')}
-                                </td>
-                                <td className="px-3 py-2">
-                                  <span className="inline-block bg-yellow-500 text-white px-2 py-1 rounded text-xs font-bold">
-                                    {contrat.joursRestants} jour(s)
-                                  </span>
-                                </td>
-                                <td className="px-3 py-2">
-                                  <button
-                                    onClick={() => downloadContratPDF(contrat.contratId)}
-                                    className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs mr-2 flex items-center gap-1"
-                                  >
-                                    {getIcon('📄')}
-                                    PDF
-                                  </button>
-                                  <button
-                                    onClick={() => {
-                                      const foundContrat = contrats.find(c => c._id === contrat.contratId);
-                                      if (foundContrat) handleEdit(foundContrat);
-                                    }}
-                                    className="bg-gray-500 hover:bg-gray-600 text-white px-2 py-1 rounded text-xs flex items-center gap-1"
-                                  >
-                                    {getIcon('✏️')}
-                                    Modifier
-                                  </button>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 )}
 
                 {expirationStats.totalExpirant === 0 && (
                   <div className="text-center py-10 text-gray-500">
-                    <div className="text-4xl mb-4">{getIcon('🎉', true)}</div>
+                    <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <svg className="w-8 h-8 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </div>
                     <p className="text-lg font-medium">Aucun contrat n'arrive à expiration dans les 30 prochains jours</p>
                     <p className="text-sm text-gray-400 mt-2">La situation est sous contrôle !</p>
                   </div>
@@ -1186,7 +1103,9 @@ const forceCheckNotifications = async () => {
             onClick={resetFilters}
             className="border border-gray-500 text-gray-500 hover:bg-gray-500 hover:text-white px-3 py-1 rounded text-sm transition-colors flex items-center gap-1"
           >
-            {getIcon('🔄')}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
             Réinitialiser
           </button>
         </div>
@@ -1254,7 +1173,9 @@ const forceCheckNotifications = async () => {
       {filteredContrats.length > 0 && (
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="text-gray-600 text-sm flex items-center gap-2">
-            {getIcon('📊')}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
             Affichage de {indexOfFirstContrat + 1} à {Math.min(indexOfLastContrat, filteredContrats.length)} sur {filteredContrats.length} contrat(s)
           </div>
           
@@ -1268,7 +1189,9 @@ const forceCheckNotifications = async () => {
                   : 'bg-white text-gray-700 hover:bg-gray-50'
               }`}
             >
-              {getIcon('◀')}
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
               Précédent
             </button>
 
@@ -1298,32 +1221,16 @@ const forceCheckNotifications = async () => {
               }`}
             >
               Suivant
-              {getIcon('▶')}
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
             </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">Contrats par page:</span>
-            <select
-              value={contratsPerPage}
-              onChange={(e) => {
-                setContratsPerPage(Number(e.target.value));
-                setCurrentPage(1);
-              }}
-              className="px-2 py-1 border border-gray-300 rounded text-sm bg-white focus:outline-none focus:ring-2 focus:ring-gray-500"
-            >
-              <option value={5}>5</option>
-              <option value={10}>10</option>
-              <option value={15}>15</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-            </select>
           </div>
         </div>
       )}
 
       {/* Tableau des contrats */}
-      <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
         {filteredContrats.length === 0 ? (
           <div className="text-center py-10 text-gray-500">
             {searchTerm || activeTab !== 'tous' || filters.typeContrat || filters.statut || filters.service
@@ -1332,7 +1239,7 @@ const forceCheckNotifications = async () => {
             }
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div>
             <table className="w-full">
               <thead>
                 <tr className="bg-gray-600 text-white">
@@ -1432,21 +1339,27 @@ const forceCheckNotifications = async () => {
                             className="bg-green-100 hover:bg-green-200 text-green-700 px-2 py-1 rounded text-xs flex items-center gap-1 transition-colors border border-green-300"
                             title="Télécharger PDF"
                           >
-                            {getIcon('📄')}
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                            </svg>
                             PDF
                           </button>
                           <button
                             onClick={() => handleEdit(contrat)}
                             className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-2 py-1 rounded text-xs flex items-center gap-1 transition-colors border border-gray-300"
                           >
-                            {getIcon('✏️')}
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
                             Modifier
                           </button>
                           <button
                             onClick={() => handleDelete(contrat)}
                             className="bg-red-100 hover:bg-red-200 text-red-700 px-2 py-1 rounded text-xs flex items-center gap-1 transition-colors border border-red-300"
                           >
-                            {getIcon('🗑️')}
+                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
                             Supprimer
                           </button>
                         </div>
@@ -1464,7 +1377,9 @@ const forceCheckNotifications = async () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 mt-6">
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('📊')}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
             Total contrats
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.total}</div>
@@ -1472,7 +1387,9 @@ const forceCheckNotifications = async () => {
         
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('✅')}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             Contrats actifs
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.actifs}</div>
@@ -1480,7 +1397,9 @@ const forceCheckNotifications = async () => {
         
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('📝')}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
             CDI
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.cdi}</div>
@@ -1488,7 +1407,9 @@ const forceCheckNotifications = async () => {
         
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('⏰')}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             Contrats expirés
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.expires}</div>
@@ -1496,7 +1417,9 @@ const forceCheckNotifications = async () => {
 
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('📑')}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
             CDD
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.cdd}</div>
@@ -1504,7 +1427,9 @@ const forceCheckNotifications = async () => {
 
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('🎓')}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
+            </svg>
             Alternance
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.alternance}</div>

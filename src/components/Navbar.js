@@ -25,9 +25,25 @@ const Navbar = () => {
     }
   };
 
+  // Fonction pour formater le nom complet
+  const getFullName = () => {
+    if (user?.nom && user?.prenom) {
+      return `${user.prenom} ${user.nom}`;
+    }
+    return user?.name || 'Utilisateur';
+  };
+
+  // Fonction pour obtenir les initiales
+  const getInitials = () => {
+    if (user?.nom && user?.prenom) {
+      return `${user.prenom.charAt(0)}${user.nom.charAt(0)}`.toUpperCase();
+    }
+    return (user?.name || 'U').charAt(0).toUpperCase();
+  };
+
   return (
     <>
-      <nav className="bg-white shadow-sm border-b border-gray-200 px-6 py-4">
+      <nav className="bg-white shadow-xl border-b-2 border-gray-300 px-6 py-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <h1 className="text-xl font-bold text-gray-900">GRH System</h1>
@@ -35,13 +51,13 @@ const Navbar = () => {
           
           <div className="flex items-center space-x-4">
             <div className="text-right">
-              <p className="text-sm font-medium text-gray-900">{user?.name || 'Utilisateur'}</p>
+              <p className="text-sm font-medium text-gray-900">{getFullName()}</p>
               <p className="text-xs text-gray-500 capitalize">{user?.role?.toLowerCase() || 'Rôle'}</p>
             </div>
             
             <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
               <span className="text-white font-semibold text-sm">
-                {(user?.name || 'U').charAt(0).toUpperCase()}
+                {getInitials()}
               </span>
             </div>
             
@@ -89,11 +105,11 @@ const Navbar = () => {
               <div className="flex items-center space-x-3">
                 <div className="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
                   <span className="text-white font-semibold text-xs">
-                    {(user?.name || 'U').charAt(0).toUpperCase()}
+                    {getInitials()}
                   </span>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-900">{user?.name || 'Utilisateur'}</p>
+                  <p className="text-sm font-medium text-gray-900">{getFullName()}</p>
                   <p className="text-xs text-gray-500 capitalize">{user?.role?.toLowerCase() || 'Rôle'}</p>
                 </div>
               </div>

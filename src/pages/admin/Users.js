@@ -9,7 +9,7 @@ export default function Users() {
   const [editingUser, setEditingUser] = useState(null);
   const [activeTab, setActiveTab] = useState('tous');
   const [currentPage, setCurrentPage] = useState(1);
-  const [usersPerPage] = useState(10);
+  const [usersPerPage] = useState(5); // Changé de 10 à 8
   const [loading, setLoading] = useState(false);
 
   const [form, setForm] = useState({
@@ -22,121 +22,26 @@ export default function Users() {
     dateNaissance: "2000-01-01",
     adresse: "",
     telephone: "",
-    // Champs spécifiques aux salariés
     dateEmbauche: new Date().toISOString().split('T')[0],
     matricule: "",
     situationFamiliale: "Célibataire",
     nombreEnfants: 0,
-    // Champs spécifiques aux stagiaires
     ecole: "",
     filiere: "",
     niveau: "Licence 3",
     dureeStage: 6,
     encadreur: ""
-    // Poste supprimé pour les stagiaires
   });
-
-  // Fonction pour générer les icônes Tailwind
-  const getIcon = (iconName, isLarge = false) => {
-    const iconClass = `w-5 h-5 ${isLarge ? 'w-6 h-6' : ''}`;
-    
-    switch(iconName) {
-      case '👥': // Utilisateurs
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-          </svg>
-        );
-      case '🔍': // Recherche
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        );
-      case '➕': // Ajouter
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-        );
-      case '✏️': // Modifier
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-          </svg>
-        );
-      case '🗑️': // Supprimer
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-          </svg>
-        );
-      case '📊': // Statistiques
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-        );
-      case '👨‍💼': // Salariés
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-          </svg>
-        );
-      case '🎓': // Stagiaires
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-          </svg>
-        );
-      case '🔧': // Admin RH
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-        );
-      case '📋': // Liste
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-          </svg>
-        );
-      case '◀': // Précédent
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        );
-      case '▶': // Suivant
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        );
-      case '✕': // Fermer
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        );
-      default:
-        return <span className={iconClass}>•</span>;
-    }
-  };
 
   // Charger les salariés disponibles
   useEffect(() => {
     fetchSalariesDisponibles();
   }, []);
 
-  // Charger les salariés disponibles
   const fetchSalariesDisponibles = async () => {
     try {
       const response = await api.get("/users/salaries/disponibles");
       setSalariesDisponibles(response.data.salaries || []);
-      console.log("👥 Salariés disponibles:", response.data.salaries);
     } catch (error) {
       console.error("Erreur chargement salariés disponibles:", error);
       setSalariesDisponibles([]);
@@ -323,14 +228,12 @@ export default function Users() {
               onClick={() => handleEdit(user)}
               className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-gray-300"
             >
-              {getIcon('✏️')}
               Modifier
             </button>
             <button
               onClick={() => handleDelete(user)}
               className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-red-300"
             >
-              {getIcon('🗑️')}
               Supprimer
             </button>
           </div>
@@ -423,13 +326,11 @@ export default function Users() {
       return;
     }
 
-    // Vérification spécifique pour les salariés
     if (form.role === "SALARIE" && !form.matricule) {
       alert("Le matricule est obligatoire pour un salarié");
       return;
     }
 
-    // Vérification spécifique pour les stagiaires
     if (form.role === "STAGIAIRE" && (!form.dureeStage || !form.encadreur)) {
       alert("La durée du stage et l'encadreur sont obligatoires pour un stagiaire");
       return;
@@ -452,7 +353,6 @@ export default function Users() {
         telephone: form.telephone
       };
 
-      // Ajouter le mot de passe seulement si fourni
       if (form.motDePasse) {
         userData.password = form.motDePasse;
       }
@@ -469,17 +369,11 @@ export default function Users() {
         userData.niveau = form.niveau;
         userData.dureeStage = parseInt(form.dureeStage);
         userData.encadreur = form.encadreur;
-        // Poste supprimé pour les stagiaires
       }
-
-      console.log("📤 Données envoyées:", userData);
 
       if (editingUser) {
         await api.put(`/users/${editingUser._id}`, userData);
-        
-        // Recharger les données fraîches depuis le backend
         await fetchUsers();
-        
         alert("Utilisateur modifié avec succès");
         resetForm();
       } else {
@@ -491,7 +385,6 @@ export default function Users() {
       
     } catch (error) {
       console.error("Erreur détaillée:", error);
-      console.error("Réponse erreur:", error.response);
       
       const errorMessage = error.response?.data?.message || 
                           error.response?.data?.error || 
@@ -509,8 +402,6 @@ export default function Users() {
 
   // Modifier un utilisateur
   const handleEdit = (user) => {
-    console.log("✏️ Modification user:", user);
-    
     setEditingUser(user);
     setForm({
       nom: user.nom,
@@ -518,7 +409,7 @@ export default function Users() {
       email: user.email,
       sexe: user.sexe,
       role: user.role,
-      motDePasse: "", // Toujours vide pour la modification
+      motDePasse: "",
       dateNaissance: user.dateNaissance ? new Date(user.dateNaissance).toISOString().split('T')[0] : "2000-01-01",
       adresse: user.adresse || "",
       telephone: user.telephone || "",
@@ -531,7 +422,6 @@ export default function Users() {
       niveau: user.niveau || "Licence 3",
       dureeStage: user.dureeStage || 6,
       encadreur: user.encadreur || ""
-      // Poste supprimé pour les stagiaires
     });
     setShowModal(true);
   };
@@ -543,14 +433,9 @@ export default function Users() {
     }
 
     try {
-      console.log(`🗑️ Suppression de l'utilisateur: ${user._id}`);
-      
       const response = await api.delete(`/users/${user._id}`);
       
-      console.log("✅ Réponse suppression:", response.data);
-      
       if (response.data.success) {
-        // Mettre à jour la liste localement
         setUsers(prevUsers => prevUsers.filter(u => u._id !== user._id));
         alert("Utilisateur supprimé (désactivé) avec succès");
       } else {
@@ -558,12 +443,9 @@ export default function Users() {
       }
     } catch (error) {
       console.error("❌ Erreur suppression:", error);
-      console.error("Détails erreur:", error.response?.data);
-      
       const errorMessage = error.response?.data?.message || 
                           error.response?.data?.error || 
                           "Erreur lors de la suppression";
-      
       alert(`Erreur: ${errorMessage}`);
     }
   };
@@ -573,8 +455,44 @@ export default function Users() {
     return users.filter(user => user.role === role).length;
   };
 
+  // Générer les numéros de page à afficher
+  const getPageNumbers = () => {
+    const pageNumbers = [];
+    const maxVisiblePages = 5;
+    
+    if (totalPages <= maxVisiblePages) {
+      for (let i = 1; i <= totalPages; i++) {
+        pageNumbers.push(i);
+      }
+    } else {
+      if (currentPage <= 3) {
+        for (let i = 1; i <= 4; i++) {
+          pageNumbers.push(i);
+        }
+        pageNumbers.push('...');
+        pageNumbers.push(totalPages);
+      } else if (currentPage >= totalPages - 2) {
+        pageNumbers.push(1);
+        pageNumbers.push('...');
+        for (let i = totalPages - 3; i <= totalPages; i++) {
+          pageNumbers.push(i);
+        }
+      } else {
+        pageNumbers.push(1);
+        pageNumbers.push('...');
+        for (let i = currentPage - 1; i <= currentPage + 1; i++) {
+          pageNumbers.push(i);
+        }
+        pageNumbers.push('...');
+        pageNumbers.push(totalPages);
+      }
+    }
+    
+    return pageNumbers;
+  };
+
   return (
-    <div className="p-6 bg-gray-50 min-h-screen">
+    <div className="h-full flex flex-col">
       {/* Indicateur de chargement */}
       {loading && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -587,92 +505,219 @@ export default function Users() {
         </div>
       )}
 
-      {/* En-tête avec bouton d'ajout et recherche */}
-      <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
-        <div className="flex items-center gap-3">
-          {getIcon('👥', true)}
-          <h1 className="text-2xl font-bold text-gray-800">Gestion des Utilisateurs</h1>
-        </div>
-        
-        <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center w-full lg:w-auto">
-          {/* Barre de recherche */}
-          <div className="relative">
-            <input
-              type="text"
-              placeholder="Rechercher par nom, prénom, email, matricule..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg w-full sm:w-80 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-            />
-            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
-              {getIcon('🔍')}
-            </div>
+      {/* En-tête fixe */}
+      <div className="flex-shrink-0 bg-white p-6 border-b border-gray-200">
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-bold text-gray-800">Gestion des Utilisateurs</h1>
           </div>
+          
+          <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center w-full lg:w-auto">
+            {/* Barre de recherche */}
+            <div className="relative">
+              <input
+                type="text"
+                placeholder="Rechercher par nom, prénom, email, matricule..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-4 pr-4 py-2 border border-gray-300 rounded-lg w-full sm:w-80 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
 
-          {/* Bouton Ajouter */}
-          <button
-            onClick={handleAddUser}
-            className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors shadow-sm"
-          >
-            {getIcon('➕')}
-            Ajouter un utilisateur
-          </button>
-        </div>
-      </div>
-
-      {/* Onglets de navigation */}
-      <div className="bg-white rounded-lg p-1 mb-6 border border-gray-200 shadow-sm">
-        <div className="flex flex-wrap gap-1">
-          {[
-            { key: 'tous', label: 'Tous les utilisateurs', count: users.length, icon: '📋' },
-            { key: 'SALARIE', label: 'Salariés', count: getUserCountByRole('SALARIE'), icon: '👨‍💼' },
-            { key: 'STAGIAIRE', label: 'Stagiaires', count: getUserCountByRole('STAGIAIRE'), icon: '🎓' },
-            { key: 'ADMIN_RH', label: 'Admins RH', count: getUserCountByRole('ADMIN_RH'), icon: '🔧' }
-          ].map(tab => (
+            {/* Bouton Ajouter */}
             <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              className={`flex-1 min-w-[150px] px-4 py-3 rounded-md transition-all ${
-                activeTab === tab.key 
-                  ? 'bg-gray-600 text-white shadow-sm' 
-                  : 'text-gray-600 hover:bg-gray-100'
-              } font-medium flex items-center justify-center gap-2`}
+              onClick={handleAddUser}
+              className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium transition-colors shadow-sm"
             >
-              {getIcon(tab.icon)}
-              {tab.label}
-              <span className={`px-2 py-1 rounded-full text-xs font-bold ${
-                activeTab === tab.key ? 'bg-white bg-opacity-20' : 'bg-gray-200'
-              }`}>
-                {tab.count}
-              </span>
+              Ajouter un utilisateur
             </button>
-          ))}
+          </div>
+        </div>
+
+        {/* Onglets */}
+        <div className="mt-6 bg-white rounded-lg p-1 border border-gray-200">
+          <div className="flex flex-wrap gap-1">
+            {[
+              { key: 'tous', label: 'Tous les utilisateurs', count: users.length },
+              { key: 'SALARIE', label: 'Salariés', count: getUserCountByRole('SALARIE') },
+              { key: 'STAGIAIRE', label: 'Stagiaires', count: getUserCountByRole('STAGIAIRE') },
+              { key: 'ADMIN_RH', label: 'Admins RH', count: getUserCountByRole('ADMIN_RH') }
+            ].map(tab => (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                className={`flex-1 min-w-[150px] px-4 py-3 rounded-md transition-all ${
+                  activeTab === tab.key 
+                    ? 'bg-gray-600 text-white shadow-sm' 
+                    : 'text-gray-600 hover:bg-gray-100'
+                } font-medium flex items-center justify-center gap-2`}
+              >
+                {tab.label}
+                <span className={`px-2 py-1 rounded-full text-xs font-bold ${
+                  activeTab === tab.key ? 'bg-white bg-opacity-20' : 'bg-gray-200'
+                }`}>
+                  {tab.count}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Indicateur de filtre actif */}
-      {activeTab !== 'tous' && (
-        <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-6 flex items-center gap-3">
-          <div className="text-gray-600">
-            {getIcon('🔍')}
+      {/* Contenu PRINCIPAL SANS SCROLL - suppression de overflow-auto */}
+      <div className="flex-1 p-6">
+        {/* Indicateur de filtre actif */}
+        {activeTab !== 'tous' && (
+          <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-6 flex items-center gap-3">
+            <div>
+              <strong className="text-gray-800">
+                Filtre actif : {activeTab === 'SALARIE' ? 'Salariés' : activeTab === 'STAGIAIRE' ? 'Stagiaires' : 'Admins RH'}
+              </strong>
+              <div className="text-sm text-gray-600 mt-1">
+                Affichage de {filteredUsers.length} utilisateur(s) sur {users.length} au total
+              </div>
+            </div>
+            <button
+              onClick={() => setActiveTab('tous')}
+              className="ml-auto border border-gray-600 text-gray-600 px-3 py-1 rounded text-sm font-medium hover:bg-gray-600 hover:text-white transition-colors"
+            >
+              Supprimer le filtre
+            </button>
           </div>
-          <div>
-            <strong className="text-gray-800">
-              Filtre actif : {activeTab === 'SALARIE' ? 'Salariés' : activeTab === 'STAGIAIRE' ? 'Stagiaires' : 'Admins RH'}
-            </strong>
-            <div className="text-sm text-gray-600 mt-1">
-              Affichage de {filteredUsers.length} utilisateur(s) sur {users.length} au total
+        )}
+
+        {/* Tableau des utilisateurs */}
+        <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
+          {filteredUsers.length === 0 ? (
+            <div className="text-center py-10 text-gray-500">
+              {searchTerm || activeTab !== 'tous' 
+                ? `Aucun utilisateur trouvé ${activeTab !== 'tous' ? `pour les ${activeTab === 'SALARIE' ? 'salariés' : activeTab === 'STAGIAIRE' ? 'stagiaires' : 'admins RH'}` : ''}`
+                : "Aucun utilisateur enregistré"
+              }
+            </div>
+          ) : (
+            <div>
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gray-600 text-white">
+                    {getTableHeaders().map(header => (
+                      <th 
+                        key={header.key}
+                        className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap"
+                      >
+                        {header.label}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {currentUsers.map((user, index) => (
+                    <tr 
+                      key={user._id}
+                      className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}
+                    >
+                      {getTableHeaders().map(header => (
+                        <td 
+                          key={header.key}
+                          className="px-4 py-3 text-sm border-t border-gray-200"
+                        >
+                          {renderCellContent(user, header.key)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {/* Pagination en bas */}
+        {filteredUsers.length > 0 && (
+          <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm mt-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div className="text-gray-600 text-sm">
+              Affichage de {indexOfFirstUser + 1} à {Math.min(indexOfLastUser, filteredUsers.length)} sur {filteredUsers.length} utilisateur(s)
+            </div>
+            
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handlePreviousPage}
+                disabled={currentPage === 1}
+                className={`px-3 py-1 border border-gray-300 rounded text-sm ${
+                  currentPage === 1 
+                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
+                    : 'bg-white text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                Précédent
+              </button>
+
+              <div className="flex gap-1">
+                {getPageNumbers().map((page, index) => (
+                  page === '...' ? (
+                    <span key={`ellipsis-${index}`} className="px-2 py-1 text-gray-500">
+                      ...
+                    </span>
+                  ) : (
+                    <button
+                      key={page}
+                      onClick={() => handlePageChange(page)}
+                      className={`px-3 py-1 border border-gray-300 rounded text-sm min-w-[40px] ${
+                        currentPage === page 
+                          ? 'bg-gray-600 text-white' 
+                          : 'bg-white text-gray-700 hover:bg-gray-50'
+                      }`}
+                    >
+                      {page}
+                    </button>
+                  )
+                ))}
+              </div>
+
+              <button
+                onClick={handleNextPage}
+                disabled={currentPage === totalPages}
+                className={`px-3 py-1 border border-gray-300 rounded text-sm ${
+                  currentPage === totalPages 
+                    ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
+                    : 'bg-white text-gray-700 hover:bg-gray-50'
+                }`}
+              >
+                Suivant
+              </button>
             </div>
           </div>
-          <button
-            onClick={() => setActiveTab('tous')}
-            className="ml-auto border border-gray-600 text-gray-600 px-3 py-1 rounded text-sm font-medium hover:bg-gray-600 hover:text-white transition-colors flex items-center gap-1"
-          >
-            {getIcon('✕')}
-            Supprimer le filtre
-          </button>
+        )}
+
+        {/* Statistiques */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+            <div className="text-sm text-gray-600">Total utilisateurs</div>
+            <div className="text-2xl font-bold text-gray-800">{users.length}</div>
+          </div>
+          
+          <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+            <div className="text-sm text-gray-600">Admins RH</div>
+            <div className="text-2xl font-bold text-gray-800">
+              {getUserCountByRole('ADMIN_RH')}
+            </div>
+          </div>
+          
+          <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+            <div className="text-sm text-gray-600">Salariés</div>
+            <div className="text-2xl font-bold text-gray-800">
+              {getUserCountByRole('SALARIE')}
+            </div>
+          </div>
+          
+          <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+            <div className="text-sm text-gray-600">Stagiaires</div>
+            <div className="text-2xl font-bold text-gray-800">
+              {getUserCountByRole('STAGIAIRE')}
+            </div>
+          </div>
         </div>
-      )}
+      </div>
 
       {/* Modal pour ajouter/modifier un utilisateur */}
       {showModal && (
@@ -681,15 +726,14 @@ export default function Users() {
             {/* En-tête du modal */}
             <div className="bg-gray-600 text-white px-6 py-4">
               <div className="flex justify-between items-center">
-                <h2 className="text-xl font-semibold flex items-center gap-2">
-                  {getIcon(editingUser ? '✏️' : '➕')}
+                <h2 className="text-xl font-semibold">
                   {editingUser ? "Modifier l'utilisateur" : "Ajouter un nouvel utilisateur"}
                 </h2>
                 <button
                   onClick={resetForm}
                   className="text-white hover:text-gray-200 text-2xl font-bold"
                 >
-                  {getIcon('✕')}
+                  ×
                 </button>
               </div>
             </div>
@@ -990,162 +1034,6 @@ export default function Users() {
           </div>
         </div>
       )}
-
-      {/* Pagination */}
-      {filteredUsers.length > 0 && (
-        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <div className="text-gray-600 text-sm flex items-center gap-2">
-            {getIcon('📊')}
-            Affichage de {indexOfFirstUser + 1} à {Math.min(indexOfLastUser, filteredUsers.length)} sur {filteredUsers.length} utilisateur(s)
-          </div>
-          
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handlePreviousPage}
-              disabled={currentPage === 1}
-              className={`px-3 py-1 border border-gray-300 rounded text-sm flex items-center gap-1 ${
-                currentPage === 1 
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
-                  : 'bg-white text-gray-700 hover:bg-gray-50'
-              }`}
-            >
-              {getIcon('◀')}
-              Précédent
-            </button>
-
-            <div className="flex gap-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
-                <button
-                  key={page}
-                  onClick={() => handlePageChange(page)}
-                  className={`px-3 py-1 border border-gray-300 rounded text-sm min-w-[40px] ${
-                    currentPage === page 
-                      ? 'bg-gray-600 text-white' 
-                      : 'bg-white text-gray-700 hover:bg-gray-50'
-                  }`}
-                >
-                  {page}
-                </button>
-              ))}
-            </div>
-
-            <button
-              onClick={handleNextPage}
-              disabled={currentPage === totalPages}
-              className={`px-3 py-1 border border-gray-300 rounded text-sm flex items-center gap-1 ${
-                currentPage === totalPages 
-                  ? 'bg-gray-100 text-gray-400 cursor-not-allowed' 
-                  : 'bg-white text-gray-700 hover:bg-gray-50'
-              }`}
-            >
-              Suivant
-              {getIcon('▶')}
-            </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">Utilisateurs par page:</span>
-            <select
-              value={usersPerPage}
-              onChange={(e) => setCurrentPage(1)}
-              className="px-2 py-1 border border-gray-300 rounded text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value={5}>5</option>
-              <option value={10}>10</option>
-              <option value={15}>15</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-            </select>
-          </div>
-        </div>
-      )}
-
-      {/* Tableau des utilisateurs */}
-      <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-        {filteredUsers.length === 0 ? (
-          <div className="text-center py-10 text-gray-500">
-            {searchTerm || activeTab !== 'tous' 
-              ? `Aucun utilisateur trouvé ${activeTab !== 'tous' ? `pour les ${activeTab === 'SALARIE' ? 'salariés' : activeTab === 'STAGIAIRE' ? 'stagiaires' : 'admins RH'}` : ''}`
-              : "Aucun utilisateur enregistré"
-            }
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr className="bg-gray-600 text-white">
-                  {getTableHeaders().map(header => (
-                    <th 
-                      key={header.key}
-                      className="px-4 py-3 text-left text-sm font-semibold whitespace-nowrap"
-                    >
-                      {header.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {currentUsers.map((user, index) => (
-                  <tr 
-                    key={user._id}
-                    className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}
-                  >
-                    {getTableHeaders().map(header => (
-                      <td 
-                        key={header.key}
-                        className="px-4 py-3 text-sm border-t border-gray-200"
-                      >
-                        {renderCellContent(user, header.key)}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {/* Statistiques */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
-          <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('👥')}
-            Total utilisateurs
-          </div>
-          <div className="text-2xl font-bold text-gray-800">{users.length}</div>
-        </div>
-        
-        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
-          <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('🔧')}
-            Admins RH
-          </div>
-          <div className="text-2xl font-bold text-gray-800">
-            {getUserCountByRole('ADMIN_RH')}
-          </div>
-        </div>
-        
-        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
-          <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('👨‍💼')}
-            Salariés
-          </div>
-          <div className="text-2xl font-bold text-gray-800">
-            {getUserCountByRole('SALARIE')}
-          </div>
-        </div>
-        
-        <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
-          <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('🎓')}
-            Stagiaires
-          </div>
-          <div className="text-2xl font-bold text-gray-800">
-            {getUserCountByRole('STAGIAIRE')}
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

@@ -22,77 +22,6 @@ export default function MesStagesEncadres() {
     commentaires: ''
   });
 
-  // Fonction pour générer les icônes Tailwind
-  const getIcon = (iconName, isLarge = false) => {
-    const iconClass = `w-5 h-5 ${isLarge ? 'w-6 h-6' : ''}`;
-    
-    switch(iconName) {
-      case '👥': // Stagiaires
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-          </svg>
-        );
-      case '⏳': // En attente
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
-      case '✅': // Confirmé
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
-      case '❌': // Rejeté
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
-      case '📊': // Historique
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-        );
-      case '🎓': // École
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-          </svg>
-        );
-      case '📅': // Date
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-        );
-      case '◀': // Précédent
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        );
-      case '▶': // Suivant
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        );
-      case '✕': // Fermer
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        );
-      default:
-        return <span className={iconClass}>•</span>;
-    }
-  };
-
   useEffect(() => {
     if (activeTab === 'en_attente') {
       fetchStagesEnAttente();
@@ -108,7 +37,6 @@ export default function MesStagesEncadres() {
     setError(null);
     try {
       const response = await api.get("/demandeStage/stagiaires-en-attente");
-      console.log("📦 Réponse stagiaires en attente:", response.data);
       
       if (response.data.success) {
         setStagesEnAttente(response.data.stages || []);
@@ -116,7 +44,6 @@ export default function MesStagesEncadres() {
         setError(response.data.message || "Erreur inconnue");
       }
     } catch (err) {
-      console.error("❌ Erreur fetchStagesEnAttente:", err);
       setError(err.response?.data?.message || "Erreur de connexion au serveur");
     } finally {
       setLoading(false);
@@ -128,7 +55,6 @@ export default function MesStagesEncadres() {
     setError(null);
     try {
       const response = await api.get("/demandeStage/historique");
-      console.log("📦 Réponse historique:", response.data);
       
       if (response.data.success) {
         setHistorique(response.data.stages || []);
@@ -136,7 +62,6 @@ export default function MesStagesEncadres() {
         setError(response.data.message || "Erreur inconnue");
       }
     } catch (err) {
-      console.error("❌ Erreur fetchHistorique:", err);
       setError(err.response?.data?.message || "Erreur de connexion au serveur");
     } finally {
       setLoading(false);
@@ -148,7 +73,6 @@ export default function MesStagesEncadres() {
     setError(null);
     try {
       const response = await api.get("/demandeStage/mes-stagiaires");
-      console.log("📦 Réponse mes stagiaires:", response.data);
       
       if (response.data.success) {
         setMesStagiaires(response.data.stages || []);
@@ -156,7 +80,6 @@ export default function MesStagesEncadres() {
         setError(response.data.message || "Erreur inconnue");
       }
     } catch (err) {
-      console.error("❌ Erreur fetchMesStagiaires:", err);
       setError(err.response?.data?.message || "Erreur de connexion au serveur");
     } finally {
       setLoading(false);
@@ -166,13 +89,6 @@ export default function MesStagesEncadres() {
   const handleConfirmer = async (e) => {
     e.preventDefault();
     try {
-      console.log("📤 Données de confirmation:");
-      console.log("- Stage ID:", modal.stage._id);
-      console.log("- Thème:", confirmationForm.theme);
-      console.log("- Compétences:", confirmationForm.competencesRequises);
-      console.log("- Objectifs:", confirmationForm.objectifs);
-      console.log("- Commentaires:", confirmationForm.commentaires);
-
       const errors = [];
       if (!confirmationForm.theme?.trim()) {
         errors.push("Le thème du stage est obligatoire");
@@ -201,32 +117,22 @@ export default function MesStagesEncadres() {
         return;
       }
 
-      console.log("🎯 Envoi confirmation:", {
-        stageId: modal.stage._id,
-        data: requestData
-      });
-
       const response = await api.post(`/demandeStage/${modal.stage._id}/confirmer`, requestData);
       
-      console.log("✅ Réponse confirmation:", response.data);
-      
       if (response.data.success) {
-        alert("✅ Stagiaire confirmé avec succès !");
+        alert("Stagiaire confirmé avec succès !");
         setModal({ show: false, type: '', stage: null });
         setConfirmationForm({ theme: '', competencesRequises: '', objectifs: '', commentaires: '' });
         
         await fetchStagesEnAttente();
         await fetchMesStagiaires();
       } else {
-        alert("❌ " + (response.data.message || "Erreur lors de la confirmation"));
+        alert(response.data.message || "Erreur lors de la confirmation");
       }
     } catch (error) {
-      console.error("💥 Erreur complète:", error);
-      
       let errorMessage = "Erreur inconnue";
       
       if (error.response?.data) {
-        console.error("📋 Réponse erreur backend:", error.response.data);
         errorMessage = error.response.data.message || error.response.data.error || JSON.stringify(error.response.data);
       } else if (error.request) {
         errorMessage = "Impossible de contacter le serveur";
@@ -234,23 +140,19 @@ export default function MesStagesEncadres() {
         errorMessage = error.message;
       }
       
-      alert(`❌ Erreur de confirmation:\n${errorMessage}`);
+      alert(`Erreur de confirmation:\n${errorMessage}`);
     }
   };
 
   const handleRejeter = async (e) => {
     e.preventDefault();
     try {
-      console.log("📤 Rejet stage:", modal.stage._id, rejetForm);
-      
       if (!rejetForm.motifRejet) {
         alert("Veuillez sélectionner un motif de rejet");
         return;
       }
 
       const response = await api.post(`/demandeStage/${modal.stage._id}/rejeter`, rejetForm);
-      
-      console.log("✅ Réponse rejet:", response.data);
       
       if (response.data.success) {
         alert("Stagiaire rejeté avec succès");
@@ -261,13 +163,11 @@ export default function MesStagesEncadres() {
         alert(response.data.message);
       }
     } catch (error) {
-      console.error("❌ Erreur rejet:", error);
       alert(error.response?.data?.message || "Erreur lors du rejet");
     }
   };
 
   const openModal = (type, stage) => {
-    console.log("🔓 Ouverture modal:", type, stage);
     setModal({ show: true, type, stage });
     
     if (type === 'confirmer') {
@@ -317,7 +217,10 @@ Développer une expérience professionnelle`,
     return (
       <div className="space-y-2 text-sm text-gray-600">
         <div className="flex items-center gap-2">
-          {getIcon('🎓')}
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
           <span><strong>École:</strong> {stage.stagiaire.ecole || 'Non spécifié'}</span>
         </div>
         <div><strong>Filière:</strong> {stage.stagiaire.filiere || 'Non spécifié'}</div>
@@ -334,7 +237,9 @@ Développer une expérience professionnelle`,
       <div className="max-w-7xl mx-auto">
         {/* En-tête principal */}
         <div className="flex items-center gap-3 mb-6">
-          {getIcon('👥', true)}
+          <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+          </svg>
           <h1 className="text-2xl font-bold text-gray-800">Gestion des Stagiaires</h1>
         </div>
 
@@ -357,9 +262,9 @@ Développer une expérience professionnelle`,
         <div className="bg-white rounded-lg p-1 mb-6 border border-gray-200 shadow-sm">
           <div className="flex flex-wrap gap-1">
             {[
-              { key: 'en_attente', label: 'En attente', count: stagesEnAttente.length, icon: '⏳' },
-              { key: 'mes-stagiaires', label: 'Mes stagiaires', count: mesStagiaires.length, icon: '✅' },
-              { key: 'historique', label: 'Historique', count: historique.length, icon: '📊' }
+              { key: 'en_attente', label: 'En attente', count: stagesEnAttente.length },
+              { key: 'mes-stagiaires', label: 'Mes stagiaires', count: mesStagiaires.length },
+              { key: 'historique', label: 'Historique', count: historique.length }
             ].map(tab => (
               <button
                 key={tab.key}
@@ -370,7 +275,21 @@ Développer une expérience professionnelle`,
                     : 'text-gray-600 hover:bg-gray-100'
                 } font-medium flex items-center justify-center gap-2`}
               >
-                {getIcon(tab.icon)}
+                {tab.key === 'en_attente' && (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                )}
+                {tab.key === 'mes-stagiaires' && (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                )}
+                {tab.key === 'historique' && (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                )}
                 {tab.label}
                 <span className={`px-2 py-1 rounded-full text-xs font-bold ${
                   activeTab === tab.key ? 'bg-white bg-opacity-20' : 'bg-gray-200'
@@ -415,14 +334,18 @@ Développer une expérience professionnelle`,
                     onClick={() => openModal('confirmer', stage)}
                     className="flex-1 bg-green-600 hover:bg-green-700 text-white py-2 px-4 rounded-lg transition-colors font-medium flex items-center justify-center gap-2"
                   >
-                    {getIcon('✅')}
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                     Confirmer
                   </button>
                   <button
                     onClick={() => openModal('rejeter', stage)}
                     className="flex-1 bg-red-600 hover:bg-red-700 text-white py-2 px-4 rounded-lg transition-colors font-medium flex items-center justify-center gap-2"
                   >
-                    {getIcon('❌')}
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                     Rejeter
                   </button>
                 </div>
@@ -431,60 +354,66 @@ Développer une expérience professionnelle`,
 
             {stagesEnAttente.length === 0 && (
               <div className="col-span-3 bg-white rounded-lg border border-gray-200 shadow-sm p-8 text-center">
-                <div className="text-4xl mb-4">🎉</div>
+                <div className="flex justify-center mb-4">
+                  <svg className="w-16 h-16 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
                 <h3 className="text-xl font-semibold text-gray-800 mb-2">Aucun stage en attente</h3>
                 <p className="text-gray-600">Tous les stages ont été traités.</p>
               </div>
             )}
           </div>
         ) : activeTab === 'mes-stagiaires' ? (
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
             {mesStagiaires.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="bg-gray-600 text-white">
-                      <th className="px-4 py-3 text-left text-sm font-semibold">Stagiaire</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold">École</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold">Filière</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold">Niveau</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold">Durée</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold">Date confirmation</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold">Sujet du stage</th>
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gray-600 text-white">
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Stagiaire</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">École</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Filière</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Niveau</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Durée</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Date confirmation</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Sujet du stage</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {mesStagiaires.map((stage, index) => (
+                    <tr key={stage._id} className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-gray-800">
+                          {stage.stagiaire?.prenom} {stage.stagiaire?.nom}
+                        </div>
+                        <div className="text-sm text-gray-500">{stage.stagiaire?.email}</div>
+                      </td>
+                      <td className="px-4 py-3 text-gray-600">{stage.stagiaire?.ecole}</td>
+                      <td className="px-4 py-3 text-gray-600">{stage.stagiaire?.filiere}</td>
+                      <td className="px-4 py-3 text-gray-600">{stage.stagiaire?.niveau}</td>
+                      <td className="px-4 py-3 text-gray-600">{stage.stagiaire?.dureeStage} mois</td>
+                      <td className="px-4 py-3 text-gray-600">
+                        {stage.dateConfirmation 
+                          ? new Date(stage.dateConfirmation).toLocaleDateString('fr-FR')
+                          : '-'
+                        }
+                      </td>
+                      <td className="px-4 py-3 text-gray-600">
+                        <div className="text-sm bg-blue-50 p-2 rounded border border-blue-200">
+                          {stage.sujet}
+                        </div>
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {mesStagiaires.map((stage, index) => (
-                      <tr key={stage._id} className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
-                        <td className="px-4 py-3">
-                          <div className="font-medium text-gray-800">
-                            {stage.stagiaire?.prenom} {stage.stagiaire?.nom}
-                          </div>
-                          <div className="text-sm text-gray-500">{stage.stagiaire?.email}</div>
-                        </td>
-                        <td className="px-4 py-3 text-gray-600">{stage.stagiaire?.ecole}</td>
-                        <td className="px-4 py-3 text-gray-600">{stage.stagiaire?.filiere}</td>
-                        <td className="px-4 py-3 text-gray-600">{stage.stagiaire?.niveau}</td>
-                        <td className="px-4 py-3 text-gray-600">{stage.stagiaire?.dureeStage} mois</td>
-                        <td className="px-4 py-3 text-gray-600">
-                          {stage.dateConfirmation 
-                            ? new Date(stage.dateConfirmation).toLocaleDateString('fr-FR')
-                            : '-'
-                          }
-                        </td>
-                        <td className="px-4 py-3 text-gray-600">
-                          <div className="text-sm bg-blue-50 p-2 rounded border border-blue-200">
-                            {stage.sujet}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </table>
             ) : (
               <div className="text-center py-10 text-gray-500">
-                <div className="text-4xl mb-2">👥</div>
+                <div className="flex justify-center mb-4">
+                  <svg className="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                  </svg>
+                </div>
                 <h3 className="text-lg font-semibold mb-1">Aucun stagiaire encadré</h3>
                 <p>Vous n'avez pas encore confirmé de stagiaire.</p>
               </div>
@@ -492,55 +421,57 @@ Développer une expérience professionnelle`,
           </div>
         ) : (
           // TAB HISTORIQUE
-          <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+          <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
             {historique.length > 0 ? (
-              <div className="overflow-x-auto">
-                <table className="w-full">
-                  <thead>
-                    <tr className="bg-gray-600 text-white">
-                      <th className="px-4 py-3 text-left text-sm font-semibold">Stagiaire</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold">Sujet</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold">Statut</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold">Date décision</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold">Motif rejet</th>
-                      <th className="px-4 py-3 text-left text-sm font-semibold">Commentaires</th>
+              <table className="w-full">
+                <thead>
+                  <tr className="bg-gray-600 text-white">
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Stagiaire</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Sujet</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Statut</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Date décision</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Motif rejet</th>
+                    <th className="px-4 py-3 text-left text-sm font-semibold">Commentaires</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {historique.map((stage, index) => (
+                    <tr key={stage._id} className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
+                      <td className="px-4 py-3">
+                        <div className="font-medium text-gray-800">
+                          {stage.stagiaire?.prenom} {stage.stagiaire?.nom}
+                        </div>
+                        <div className="text-sm text-gray-500">{stage.stagiaire?.ecole}</div>
+                      </td>
+                      <td className="px-4 py-3 text-gray-600">{stage.sujet}</td>
+                      <td className="px-4 py-3">
+                        <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${getStatutClass(stage.confirmationEncadreur?.statut || stage.statut)}`}>
+                          {stage.confirmationEncadreur?.statut || stage.statut}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-gray-600">
+                        {stage.confirmationEncadreur?.dateConfirmation 
+                          ? new Date(stage.confirmationEncadreur.dateConfirmation).toLocaleDateString('fr-FR')
+                          : '-'
+                        }
+                      </td>
+                      <td className="px-4 py-3 text-gray-600">
+                        {stage.confirmationEncadreur?.motifRejet || '-'}
+                      </td>
+                      <td className="px-4 py-3 text-gray-600">
+                        {stage.confirmationEncadreur?.commentaires || '-'}
+                      </td>
                     </tr>
-                  </thead>
-                  <tbody>
-                    {historique.map((stage, index) => (
-                      <tr key={stage._id} className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
-                        <td className="px-4 py-3">
-                          <div className="font-medium text-gray-800">
-                            {stage.stagiaire?.prenom} {stage.stagiaire?.nom}
-                          </div>
-                          <div className="text-sm text-gray-500">{stage.stagiaire?.ecole}</div>
-                        </td>
-                        <td className="px-4 py-3 text-gray-600">{stage.sujet}</td>
-                        <td className="px-4 py-3">
-                          <span className={`inline-block px-3 py-1 rounded-full text-xs font-medium ${getStatutClass(stage.confirmationEncadreur?.statut || stage.statut)}`}>
-                            {stage.confirmationEncadreur?.statut || stage.statut}
-                          </span>
-                        </td>
-                        <td className="px-4 py-3 text-gray-600">
-                          {stage.confirmationEncadreur?.dateConfirmation 
-                            ? new Date(stage.confirmationEncadreur.dateConfirmation).toLocaleDateString('fr-FR')
-                            : '-'
-                          }
-                        </td>
-                        <td className="px-4 py-3 text-gray-600">
-                          {stage.confirmationEncadreur?.motifRejet || '-'}
-                        </td>
-                        <td className="px-4 py-3 text-gray-600">
-                          {stage.confirmationEncadreur?.commentaires || '-'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                  ))}
+                </tbody>
+              </table>
             ) : (
               <div className="text-center py-10 text-gray-500">
-                <div className="text-4xl mb-2">📊</div>
+                <div className="flex justify-center mb-4">
+                  <svg className="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                </div>
                 <h3 className="text-lg font-semibold mb-1">Aucun historique</h3>
                 <p>Aucune décision de confirmation/rejet pour le moment.</p>
               </div>
@@ -555,14 +486,18 @@ Développer une expérience professionnelle`,
               <div className="bg-gray-600 text-white px-6 py-4">
                 <div className="flex justify-between items-center">
                   <h2 className="text-xl font-semibold flex items-center gap-2">
-                    {getIcon('✅')}
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                     Confirmer le stagiaire
                   </h2>
                   <button
                     onClick={() => setModal({ show: false, type: '', stage: null })}
-                    className="text-white hover:text-gray-200 text-2xl font-bold"
+                    className="text-white hover:text-gray-200"
                   >
-                    {getIcon('✕')}
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                   </button>
                 </div>
               </div>
@@ -671,14 +606,18 @@ Participer à des projets réels..."
               <div className="bg-gray-600 text-white px-6 py-4">
                 <div className="flex justify-between items-center">
                   <h2 className="text-xl font-semibold flex items-center gap-2">
-                    {getIcon('❌')}
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
                     Rejeter le stagiaire
                   </h2>
                   <button
                     onClick={() => setModal({ show: false, type: '', stage: null })}
-                    className="text-white hover:text-gray-200 text-2xl font-bold"
+                    className="text-white hover:text-gray-200"
                   >
-                    {getIcon('✕')}
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
                   </button>
                 </div>
               </div>

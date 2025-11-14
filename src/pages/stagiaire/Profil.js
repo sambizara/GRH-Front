@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import api from "../../api/axiosConfig";
 
-export default function ProfilSalarie() {
+export default function ProfilStagiaire() {
   const [profil, setProfil] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -33,9 +33,9 @@ export default function ProfilSalarie() {
       try {
         setLoading(true);
         const response = await api.get("/users/me");
-        console.log("✅ Profil chargé:", response.data);
+        console.log("✅ Profil stagiaire chargé:", response.data);
         setProfil(response.data);
-        // Initialiser tous les champs du formulaire
+        
         setEditForm({
           email: response.data.email || "",
           telephone: response.data.telephone || "",
@@ -50,7 +50,7 @@ export default function ProfilSalarie() {
           dureeStage: response.data.dureeStage || ""
         });
       } catch (err) {
-        console.error("❌ Erreur chargement profil:", err);
+        console.error("❌ Erreur chargement profil stagiaire:", err);
         setError(err.response?.data?.message || "Erreur lors du chargement du profil");
       } finally {
         setLoading(false);
@@ -60,27 +60,6 @@ export default function ProfilSalarie() {
     fetchProfil();
   }, []);
 
-  const handleReconnect = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    window.location.href = '/login';
-  };
-
-  const handleRetry = () => {
-    setError(null);
-    setLoading(true);
-    setTimeout(() => {
-      window.location.reload();
-    }, 1000);
-  };
-
-  // Fonction pour formater la date
-  const formatDate = (dateString) => {
-    if (!dateString) return "Non renseigné";
-    return new Date(dateString).toLocaleDateString('fr-FR');
-  };
-
-  // Gestion de la modification du profil
   const handleEditInputChange = (e) => {
     const { name, value } = e.target;
     setEditForm(prev => ({
@@ -89,7 +68,6 @@ export default function ProfilSalarie() {
     }));
   };
 
-  // Gestion du changement de mot de passe
   const handlePasswordInputChange = (e) => {
     const { name, value } = e.target;
     setPasswordForm(prev => ({
@@ -98,24 +76,20 @@ export default function ProfilSalarie() {
     }));
   };
 
-  // Sauvegarder les modifications du profil
   const handleSaveProfile = async (e) => {
     e.preventDefault();
     setSaveLoading(true);
     setMessage({ type: '', text: '' });
 
     try {
-      // Envoyer seulement les champs modifiables
       const dataToSend = {
         email: editForm.email,
         telephone: editForm.telephone,
         adresse: editForm.adresse
       };
 
-      const response = await api.put("/users/me", dataToSend);
-      console.log("✅ Profil mis à jour:", response.data);
+      await api.put("/users/me", dataToSend);
       
-      // Mettre à jour le profil avec les nouvelles données
       setProfil(prev => ({
         ...prev,
         ...dataToSend
@@ -132,7 +106,6 @@ export default function ProfilSalarie() {
       }, 2000);
       
     } catch (err) {
-      console.error("❌ Erreur mise à jour profil:", err);
       setMessage({ 
         type: 'error', 
         text: err.response?.data?.message || "Erreur lors de la mise à jour du profil" 
@@ -142,102 +115,89 @@ export default function ProfilSalarie() {
     }
   };
 
-  // Changer le mot de passe (version corrigée)
-const handleChangePassword = async (e) => {
-  e.preventDefault();
-  setSaveLoading(true);
-  setMessage({ type: '', text: '' });
+  const handleChangePassword = async (e) => {
+    e.preventDefault();
+    setSaveLoading(true);
+    setMessage({ type: '', text: '' });
 
-  // Validation des mots de passe
-  if (!passwordForm.currentPassword) {
-    setMessage({ 
-      type: 'error', 
-      text: 'Veuillez saisir votre mot de passe actuel' 
-    });
-    setSaveLoading(false);
-    return;
-  }
-
-  if (passwordForm.newPassword !== passwordForm.confirmPassword) {
-    setMessage({ 
-      type: 'error', 
-      text: 'Les nouveaux mots de passe ne correspondent pas' 
-    });
-    setSaveLoading(false);
-    return;
-  }
-
-  if (passwordForm.newPassword.length < 6) {
-    setMessage({ 
-      type: 'error', 
-      text: 'Le mot de passe doit contenir au moins 6 caractères' 
-    });
-    setSaveLoading(false);
-    return;
-  }
-
-  try {
-    console.log("🔐 Vérification du mot de passe...");
-
-    // Vérifier l'ancien mot de passe avec l'endpoint dédié
-    const verifyResponse = await api.post("/auth/verify-password", {
-      password: passwordForm.currentPassword
-    });
-
-    console.log("✅ Réponse de vérification:", verifyResponse.data);
-
-    if (!verifyResponse.data.isValid) {
+    if (!passwordForm.currentPassword) {
       setMessage({ 
         type: 'error', 
-        text: 'Le mot de passe actuel est incorrect' 
+        text: 'Veuillez saisir votre mot de passe actuel' 
       });
       setSaveLoading(false);
       return;
     }
 
-    // Si l'ancien mot de passe est correct, changer le mot de passe
-    console.log("🔄 Changement du mot de passe...");
-    await api.put("/users/me", {
-      password: passwordForm.newPassword
-    });
-    
-    setMessage({ 
-      type: 'success', 
-      text: 'Mot de passe changé avec succès' 
-    });
-    
-    setPasswordForm({
-      currentPassword: "",
-      newPassword: "",
-      confirmPassword: ""
-    });
-    
-    setTimeout(() => {
-      setShowPasswordModal(false);
-      setMessage({ type: '', text: '' });
-    }, 2000);
-    
-  } catch (err) {
-    console.error("❌ Erreur changement mot de passe:", err);
-    console.error("❌ Détails de l'erreur:", err.response?.data);
-    
-    if (err.response?.status === 401) {
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
       setMessage({ 
         type: 'error', 
-        text: 'Le mot de passe actuel est incorrect' 
+        text: 'Les nouveaux mots de passe ne correspondent pas' 
       });
-    } else {
-      setMessage({ 
-        type: 'error', 
-        text: err.response?.data?.message || "Erreur lors du changement de mot de passe" 
-      });
+      setSaveLoading(false);
+      return;
     }
-  } finally {
-    setSaveLoading(false);
-  }
-};
 
-  // Ouvrir modal d'édition
+    if (passwordForm.newPassword.length < 6) {
+      setMessage({ 
+        type: 'error', 
+        text: 'Le mot de passe doit contenir au moins 6 caractères' 
+      });
+      setSaveLoading(false);
+      return;
+    }
+
+    try {
+      const verifyResponse = await api.post("/auth/verify-password", {
+        password: passwordForm.currentPassword
+      });
+
+      if (!verifyResponse.data.isValid) {
+        setMessage({ 
+          type: 'error', 
+          text: 'Le mot de passe actuel est incorrect' 
+        });
+        setSaveLoading(false);
+        return;
+      }
+
+      await api.put("/users/me", {
+        password: passwordForm.newPassword
+      });
+      
+      setMessage({ 
+        type: 'success', 
+        text: 'Mot de passe changé avec succès' 
+      });
+      
+      setPasswordForm({
+        currentPassword: "",
+        newPassword: "",
+        confirmPassword: ""
+      });
+      
+      setTimeout(() => {
+        setShowPasswordModal(false);
+        setMessage({ type: '', text: '' });
+      }, 2000);
+      
+    } catch (err) {
+      if (err.response?.status === 401) {
+        setMessage({ 
+          type: 'error', 
+          text: 'Le mot de passe actuel est incorrect' 
+        });
+      } else {
+        setMessage({ 
+          type: 'error', 
+          text: err.response?.data?.message || "Erreur lors du changement de mot de passe" 
+        });
+      }
+    } finally {
+      setSaveLoading(false);
+    }
+  };
+
   const openEditModal = () => {
     setEditForm({
       email: profil.email || "",
@@ -256,7 +216,6 @@ const handleChangePassword = async (e) => {
     setMessage({ type: '', text: '' });
   };
 
-  // Ouvrir modal de changement de mot de passe
   const openPasswordModal = () => {
     setPasswordForm({
       currentPassword: "",
@@ -267,12 +226,44 @@ const handleChangePassword = async (e) => {
     setMessage({ type: '', text: '' });
   };
 
+  const handleReconnect = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
+  };
+
+  const handleRetry = () => {
+    setError(null);
+    setLoading(true);
+    setTimeout(() => {
+      window.location.reload();
+    }, 1000);
+  };
+
+  const formatDate = (dateString) => {
+    if (!dateString) return "Non renseigné";
+    try {
+      return new Date(dateString).toLocaleDateString('fr-FR');
+    } catch (error) {
+      return "Date invalide";
+    }
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Chargement de votre profil...</p>
+      <div className="p-6 bg-gray-50 min-h-screen">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center gap-3 mb-6">
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+            </svg>
+            <h1 className="text-2xl font-bold text-gray-800">Mon Profil Stagiaire</h1>
+          </div>
+          
+          <div className="bg-white rounded-lg border border-gray-200 shadow-sm p-8 text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-gray-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Chargement du profil...</p>
+          </div>
         </div>
       </div>
     );
@@ -280,34 +271,43 @@ const handleChangePassword = async (e) => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-center max-w-md mx-auto">
-          <div className="text-red-500 mx-auto mb-4">
-            <svg className="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
+      <div className="p-6 bg-gray-50 min-h-screen">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex items-center gap-3 mb-6">
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
+            <h1 className="text-2xl font-bold text-gray-800">Mon Profil - Erreur</h1>
           </div>
-          <h2 className="text-xl font-semibold text-gray-800 mb-2">Erreur de chargement</h2>
-          <p className="text-gray-600 mb-6">{error}</p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <button 
-              onClick={handleReconnect}
-              className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-6 mb-6">
+            <div className="flex items-center gap-2 mb-3">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.35 16.5c-.77.833.192 2.5 1.732 2.5z" />
               </svg>
-              Se déconnecter
-            </button>
-            <button 
-              onClick={handleRetry}
-              className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors flex items-center justify-center gap-2"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              Réessayer
-            </button>
+              <h3 className="text-lg font-semibold text-yellow-800">Erreur de chargement:</h3>
+            </div>
+            <p className="text-yellow-700 mb-4">{error}</p>
+            <div className="flex gap-3">
+              <button 
+                onClick={handleReconnect}
+                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Se déconnecter
+              </button>
+              <button 
+                onClick={handleRetry}
+                className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                Réessayer
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -315,208 +315,221 @@ const handleChangePassword = async (e) => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-4xl mx-auto px-4">
-        {/* En-tête */}
-        <div className="text-center mb-8">
-          <div className="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
-            <svg className="w-8 h-8 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+    <div className="p-6 bg-gray-50 min-h-screen">
+      <div className="max-w-7xl mx-auto">
+        {/* En-tête principal */}
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center gap-3">
+            <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
+            <h1 className="text-2xl font-bold text-gray-800">Mon Profil Stagiaire</h1>
           </div>
-          <h1 className="text-3xl font-bold text-gray-800 mb-2">Mon Profil</h1>
-          <p className="text-gray-600">Consultez et gérez vos informations personnelles</p>
+          
+          {/* Boutons d'action */}
+          <div className="flex gap-3">
+            <button 
+              onClick={openEditModal}
+              className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg transition-colors duration-200 flex items-center gap-2"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+              </svg>
+              Modifier le profil
+            </button>
+            <button 
+              onClick={openPasswordModal}
+              className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-lg transition-colors duration-200 flex items-center gap-2"
+            >
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              Changer le mot de passe
+            </button>
+          </div>
         </div>
 
         {profil && (
-          <div className="bg-white rounded-xl shadow-lg overflow-hidden">
-            {/* Bannière profil */}
-            <div className="bg-gradient-to-r from-gray-600 to-gray-800 p-6 text-white">
-              <div className="flex flex-col md:flex-row items-center gap-6">
-                <div className="w-24 h-24 bg-white bg-opacity-20 rounded-full flex items-center justify-center text-2xl font-bold border-2 border-white border-opacity-30">
+          <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            {/* Carte 1: Profil et informations personnelles */}
+            <div className="bg-white rounded-xl shadow-lg p-6">
+              {/* En-tête du profil */}
+              <div className="flex items-center gap-4 pb-4 mb-4 border-b border-gray-200">
+                <div className="w-16 h-16 bg-gradient-to-br from-purple-600 to-purple-800 rounded-full flex items-center justify-center text-xl font-bold text-white">
                   {profil.nom?.charAt(0)}{profil.prenom?.charAt(0)}
                 </div>
-                <div className="text-center md:text-left">
-                  <h2 className="text-2xl font-bold mb-1">
+                
+                <div className="flex-1">
+                  <h2 className="text-xl font-bold text-gray-800 mb-1">
                     {profil.prenom} {profil.nom}
                   </h2>
-                  <p className="text-gray-200 mb-1 flex items-center gap-1">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                    </svg>
-                    {profil.role}
+                  <p className="text-gray-600 text-sm mb-1">
+                    {profil.role} • Stagiaire
                   </p>
-                  <p className="text-gray-200 flex items-center gap-1">
+                  <p className="text-purple-700 font-medium text-sm flex items-center gap-1">
                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
+                    </svg>
+                    {profil.ecole || "École non renseignée"}
+                  </p>
+                </div>
+              </div>
+
+              {/* Informations personnelles */}
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold text-gray-800 mb-3 flex items-center gap-2">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                  Informations personnelles
+                </h3>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                     </svg>
-                    {profil.email}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Contenu du profil */}
-            <div className="p-6">
-              {/* Informations personnelles */}
-              <div className="mb-8">
-                <h3 className="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                  <div className="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
-                    <svg className="w-4 h-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    <div>
+                      <div className="text-xs text-gray-500">Email</div>
+                      <div className="font-medium text-sm">{profil.email}</div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-2">
+                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                     </svg>
+                    <div>
+                      <div className="text-xs text-gray-500">Date de naissance</div>
+                      <div className="font-medium text-sm">{formatDate(profil.dateNaissance)}</div>
+                    </div>
                   </div>
-                  Informations Personnelles
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <label className="block text-sm text-gray-500 mb-1 flex items-center gap-1">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                      </svg>
-                      Email
-                    </label>
-                    <p className="font-medium text-gray-800">{profil.email}</p>
+                  
+                  <div className="flex items-center gap-2">
+                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <div>
+                      <div className="text-xs text-gray-500">Adresse</div>
+                      <div className="font-medium text-sm">{profil.adresse || "Non renseigné"}</div>
+                    </div>
                   </div>
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <label className="block text-sm text-gray-500 mb-1 flex items-center gap-1">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  
+                  {profil.telephone && (
+                    <div className="flex items-center gap-2">
+                      <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                       </svg>
-                      Téléphone
-                    </label>
-                    <p className="font-medium text-gray-800">{profil.telephone || "Non renseigné"}</p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <label className="block text-sm text-gray-500 mb-1 flex items-center gap-1">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-                      </svg>
-                      Sexe
-                    </label>
-                    <p className="font-medium text-gray-800">{profil.sexe || "Non renseigné"}</p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <label className="block text-sm text-gray-500 mb-1 flex items-center gap-1">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                      Date de naissance
-                    </label>
-                    <p className="font-medium text-gray-800">{formatDate(profil.dateNaissance)}</p>
-                  </div>
-                  <div className="bg-gray-50 p-4 rounded-lg md:col-span-2">
-                    <label className="block text-sm text-gray-500 mb-1 flex items-center gap-1">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                      </svg>
-                      Adresse
-                    </label>
-                    <p className="font-medium text-gray-800">{profil.adresse || "Non renseignée"}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Informations professionnelles */}
-              <div className="mb-8">
-                <h3 className="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                  <div className="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                    <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                      <div>
+                        <div className="text-xs text-gray-500">Téléphone</div>
+                        <div className="font-medium text-sm">{profil.telephone}</div>
+                      </div>
+                    </div>
+                  )}
+                  
+                  <div className="flex items-center gap-2">
+                    <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
                     </svg>
-                  </div>
-                  Informations Professionnelles
-                </h3>
-                <div className="grid grid-cols-1 gap-4">
-                  <div className="bg-gray-50 p-4 rounded-lg">
-                    <label className="block text-sm text-gray-500 mb-1 flex items-center gap-1">
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                      </svg>
-                      Rôle
-                    </label>
-                    <p className="font-medium text-gray-800">{profil.role}</p>
+                    <div>
+                      <div className="text-xs text-gray-500">Sexe</div>
+                      <div className="font-medium text-sm">{profil.sexe || "Non renseigné"}</div>
+                    </div>
                   </div>
                 </div>
               </div>
-
-              {/* Informations spécifiques aux stagiaires */}
-              {profil.role === "STAGIAIRE" && (
-                <div>
-                  <h3 className="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
-                    <div className="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                      <svg className="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222" />
-                      </svg>
-                    </div>
-                    Informations de Stage
-                  </h3>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <label className="block text-sm text-gray-500 mb-1 flex items-center gap-1">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg>
-                        École
-                      </label>
-                      <p className="font-medium text-gray-800">{profil.ecole || "Non renseignée"}</p>
-                    </div>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <label className="block text-sm text-gray-500 mb-1 flex items-center gap-1">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                        </svg>
-                        Filière
-                      </label>
-                      <p className="font-medium text-gray-800">{profil.filiere || "Non renseignée"}</p>
-                    </div>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <label className="block text-sm text-gray-500 mb-1 flex items-center gap-1">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                        </svg>
-                        Niveau
-                      </label>
-                      <p className="font-medium text-gray-800">{profil.niveau || "Non renseigné"}</p>
-                    </div>
-                    <div className="bg-gray-50 p-4 rounded-lg">
-                      <label className="block text-sm text-gray-500 mb-1 flex items-center gap-1">
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        Durée du stage
-                      </label>
-                      <p className="font-medium text-gray-800">{profil.dureeStage || "Non renseignée"}</p>
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
 
-            {/* Actions */}
-            <div className="bg-gray-50 px-6 py-4 border-t border-gray-200">
-              <div className="flex flex-wrap gap-3 justify-center md:justify-end">
-                <button 
-                  onClick={openEditModal}
-                  className="bg-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-lg transition-colors duration-200 flex items-center gap-2"
-                >
+            {/* Carte 2: Informations académiques */}
+            <div className="bg-white rounded-xl shadow-lg p-6">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                </svg>
+                Informations académiques
+              </h3>
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <div className="text-xs text-gray-500">École</div>
+                    <div className="font-medium text-sm">{profil.ecole || "Non renseignée"}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-gray-500">Filière</div>
+                    <div className="font-medium text-sm">{profil.filiere || "Non renseignée"}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-gray-500">Niveau</div>
+                    <div className="font-medium text-sm">{profil.niveau || "Non renseigné"}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs text-gray-500">Durée du stage</div>
+                    <div className="font-medium text-sm">{profil.dureeStage ? `${profil.dureeStage} mois` : "Non renseignée"}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Informations de stage */}
+              <div className="mt-6 pt-4 border-t border-gray-200">
+                <h4 className="text-md font-semibold text-gray-800 mb-3 flex items-center gap-2">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                   </svg>
-                  Modifier le profil
-                </button>
-                <button 
-                  onClick={openPasswordModal}
-                  className="bg-gray-200 hover:bg-gray-300 text-gray-700 px-6 py-2 rounded-lg transition-colors duration-200 flex items-center gap-2"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                  Changer le mot de passe
-                </button>
+                  Stage
+                </h4>
+                <div className="grid grid-cols-1 gap-3 text-sm">
+                  <div>
+                    <div className="text-xs text-gray-500">Rôle</div>
+                    <div className="font-medium">{profil.role}</div>
+                  </div>
+                  {profil.tuteur && (
+                    <div>
+                      <div className="text-xs text-gray-500">Tuteur</div>
+                      <div className="font-medium">{profil.tuteur}</div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Carte 3: Statut et informations complémentaires */}
+            <div className="bg-white rounded-xl shadow-lg p-6">
+              <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+                Statut
+              </h3>
+              
+              <div className="space-y-4">
+                <div className="bg-purple-50 border border-purple-200 rounded-lg p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                      <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
+                      </svg>
+                    </div>
+                    <div>
+                      <div className="font-semibold text-purple-800">Stagiaire</div>
+                      <div className="text-sm text-purple-600">En formation</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <h4 className="font-semibold text-gray-700 mb-2 text-sm">Période de stage</h4>
+                  <div className="text-sm text-gray-600">
+                    {profil.dureeStage ? `${profil.dureeStage} mois` : "Durée non spécifiée"}
+                  </div>
+                </div>
+
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <h4 className="font-semibold text-gray-700 mb-2 text-sm">Dernière mise à jour</h4>
+                  <div className="text-sm text-gray-600">
+                    {new Date().toLocaleDateString('fr-FR')}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -526,7 +539,7 @@ const handleChangePassword = async (e) => {
       {/* Modal de modification du profil */}
       {showEditModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg border border-gray-200 shadow-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-lg border border-gray-200 shadow-lg max-w-2xl w-full">
             <div className="flex justify-between items-center p-6 border-b border-gray-200">
               <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
                 <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -538,7 +551,7 @@ const handleChangePassword = async (e) => {
                 onClick={() => setShowEditModal(false)}
                 className="text-gray-400 hover:text-gray-600 transition-colors"
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -556,7 +569,6 @@ const handleChangePassword = async (e) => {
               )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Informations personnelles */}
                 <div className="space-y-4">
                   <h4 className="font-semibold text-gray-700 border-b pb-2">Informations Personnelles</h4>
                   
@@ -619,7 +631,6 @@ const handleChangePassword = async (e) => {
                   </div>
                 </div>
 
-                {/* Champs modifiables */}
                 <div className="space-y-4">
                   <h4 className="font-semibold text-gray-700 border-b pb-2">Informations Modifiables</h4>
                   
@@ -666,66 +677,63 @@ const handleChangePassword = async (e) => {
                   </div>
                 </div>
 
-                {/* Informations de stage (si stagiaire) */}
-                {profil.role === "STAGIAIRE" && (
-                  <div className="md:col-span-2 space-y-4">
-                    <h4 className="font-semibold text-gray-700 border-b pb-2">Informations de Stage</h4>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          École
-                        </label>
-                        <input
-                          type="text"
-                          name="ecole"
-                          value={editForm.ecole}
-                          readOnly
-                          disabled
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Filière
-                        </label>
-                        <input
-                          type="text"
-                          name="filiere"
-                          value={editForm.filiere}
-                          readOnly
-                          disabled
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Niveau
-                        </label>
-                        <input
-                          type="text"
-                          name="niveau"
-                          value={editForm.niveau}
-                          readOnly
-                          disabled
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Durée du stage (mois)
-                        </label>
-                        <input
-                          type="number"
-                          name="dureeStage"
-                          value={editForm.dureeStage}
-                          readOnly
-                          disabled
-                          className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed"
-                        />
-                      </div>
+                <div className="md:col-span-2 space-y-4">
+                  <h4 className="font-semibold text-gray-700 border-b pb-2">Informations de Stage</h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        École
+                      </label>
+                      <input
+                        type="text"
+                        name="ecole"
+                        value={editForm.ecole}
+                        readOnly
+                        disabled
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Filière
+                      </label>
+                      <input
+                        type="text"
+                        name="filiere"
+                        value={editForm.filiere}
+                        readOnly
+                        disabled
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Niveau
+                      </label>
+                      <input
+                        type="text"
+                        name="niveau"
+                        value={editForm.niveau}
+                        readOnly
+                        disabled
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">
+                        Durée du stage (mois)
+                      </label>
+                      <input
+                        type="number"
+                        name="dureeStage"
+                        value={editForm.dureeStage}
+                        readOnly
+                        disabled
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md bg-gray-100 text-gray-500 cursor-not-allowed"
+                      />
                     </div>
                   </div>
-                )}
+                </div>
               </div>
 
               <div className="flex gap-3 justify-end mt-6">
@@ -768,7 +776,7 @@ const handleChangePassword = async (e) => {
           <div className="bg-white rounded-lg border border-gray-200 shadow-lg max-w-md w-full">
             <div className="flex justify-between items-center p-6 border-b border-gray-200">
               <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-2">
-                <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
                 Changer le mot de passe
@@ -777,7 +785,7 @@ const handleChangePassword = async (e) => {
                 onClick={() => setShowPasswordModal(false)}
                 className="text-gray-400 hover:text-gray-600 transition-colors"
               >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
@@ -824,7 +832,6 @@ const handleChangePassword = async (e) => {
                       </svg>
                     </button>
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">Mot de passe saisi: {passwordForm.currentPassword}</p>
                 </div>
 
                 <div>
@@ -857,7 +864,6 @@ const handleChangePassword = async (e) => {
                       </svg>
                     </button>
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">Mot de passe saisi: {passwordForm.newPassword}</p>
                 </div>
 
                 <div>
@@ -890,7 +896,6 @@ const handleChangePassword = async (e) => {
                       </svg>
                     </button>
                   </div>
-                  <p className="text-xs text-gray-500 mt-1">Mot de passe saisi: {passwordForm.confirmPassword}</p>
                 </div>
               </div>
 

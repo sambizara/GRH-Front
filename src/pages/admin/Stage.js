@@ -8,94 +8,11 @@ export default function StagesAdmin() {
   const [searchTerm, setSearchTerm] = useState("");
   const [activeTab, setActiveTab] = useState('tous');
   const [currentPage, setCurrentPage] = useState(1);
-  const [stagesPerPage] = useState(10);
+  const [stagesPerPage] = useState(5);
   const [loading, setLoading] = useState(false);
 
   const [notificationForm, setNotificationForm] = useState({ show: false, userId: "", message: "" });
   const [assignForm, setAssignForm] = useState({ show: false, stageId: "", encadreurId: "" });
-
-  // Fonction pour générer les icônes Tailwind
-  const getIcon = (iconName, isLarge = false) => {
-    const iconClass = `w-5 h-5 ${isLarge ? 'w-6 h-6' : ''}`;
-    
-    switch(iconName) {
-      case '🎓': // Stages
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
-          </svg>
-        );
-      case '🔍': // Recherche
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        );
-      case '👥': // Assigner
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-          </svg>
-        );
-      case '✅': // Confirmer
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
-      case '❌': // Rejeter
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
-      case '📧': // Notifier
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-          </svg>
-        );
-      case '🗑️': // Supprimer
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-          </svg>
-        );
-      case '📊': // Statistiques
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-        );
-      case '⏳': // En attente
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
-      case '◀': // Précédent
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        );
-      case '▶': // Suivant
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        );
-      case '✕': // Fermer
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        );
-      default:
-        return <span className={iconClass}>•</span>;
-    }
-  };
 
   // Charger les données
   useEffect(() => {
@@ -110,7 +27,6 @@ export default function StagesAdmin() {
       const response = await api.get("/stages");
       setStages(response.data.stages || response.data);
     } catch (error) {
-      console.error("Erreur chargement stages:", error);
       alert("Erreur lors du chargement des stages");
     } finally {
       setLoading(false);
@@ -122,7 +38,7 @@ export default function StagesAdmin() {
       const response = await api.get("/stages/sans-encadreur");
       setStagesSansEncadreur(response.data.stages || response.data);
     } catch (error) {
-      console.error("Erreur chargement stages sans encadreur:", error);
+      alert("Erreur lors du chargement des stages sans encadreur");
     }
   };
 
@@ -134,7 +50,7 @@ export default function StagesAdmin() {
       );
       setEncadreurs(encadreursList);
     } catch (error) {
-      console.error("Erreur chargement utilisateurs:", error);
+      alert("Erreur lors du chargement des utilisateurs");
     }
   };
 
@@ -158,21 +74,7 @@ export default function StagesAdmin() {
       fetchStages();
       fetchStagesSansEncadreur();
     } catch (error) {
-      console.error("Erreur assignation:", error);
       alert(error.response?.data?.message || "Erreur lors de l'assignation");
-    }
-  };
-
-  // Mettre à jour le statut d'un stage
-  const updateStageStatus = async (id, statut) => {
-    try {
-      await api.patch(`/stages/${id}/statut`, { statut });
-      alert(`Statut du stage mis à jour: ${statut}`);
-      fetchStages();
-      fetchStagesSansEncadreur();
-    } catch (error) {
-      console.error("Erreur mise à jour:", error);
-      alert("Erreur lors de la mise à jour du statut");
     }
   };
 
@@ -188,7 +90,6 @@ export default function StagesAdmin() {
       fetchStages();
       fetchStagesSansEncadreur();
     } catch (error) {
-      console.error("Erreur suppression:", error);
       alert("Erreur lors de la suppression");
     }
   };
@@ -211,7 +112,6 @@ export default function StagesAdmin() {
       alert("Notification envoyée avec succès");
       setNotificationForm({ show: false, userId: "", message: "" });
     } catch (error) {
-      console.error("Erreur notification:", error);
       alert("Erreur lors de l'envoi de la notification");
     }
   };
@@ -410,19 +310,25 @@ export default function StagesAdmin() {
           <span className={`px-3 py-1 rounded-full text-xs font-semibold ${getConfirmationStyle(stage.confirmationEncadreur?.statut)}`}>
             {stage.confirmationEncadreur?.statut === 'en_attente' && (
               <span className="flex items-center gap-1">
-                {getIcon('⏳')}
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
                 En attente
               </span>
             )}
             {stage.confirmationEncadreur?.statut === 'confirmé' && (
               <span className="flex items-center gap-1">
-                {getIcon('✅')}
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
                 Confirmé
               </span>
             )}
             {stage.confirmationEncadreur?.statut === 'rejeté' && (
               <span className="flex items-center gap-1">
-                {getIcon('❌')}
+                <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
                 Rejeté
               </span>
             )}
@@ -432,26 +338,6 @@ export default function StagesAdmin() {
       case 'actions':
         return (
           <div className="flex gap-2 justify-center">
-            {/* Changer statut */}
-            {stage.confirmationEncadreur?.statut === 'en_attente' && (
-              <>
-                <button
-                  onClick={() => updateStageStatus(stage._id, "Confirmé")}
-                  className="bg-green-100 hover:bg-green-200 text-green-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-green-300"
-                >
-                  {getIcon('✅')}
-                  Confirmer
-                </button>
-                <button
-                  onClick={() => updateStageStatus(stage._id, "Rejeté")}
-                  className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-red-300"
-                >
-                  {getIcon('❌')}
-                  Rejeter
-                </button>
-              </>
-            )}
-            
             {/* Notifier */}
             <button
               onClick={() => setNotificationForm({ 
@@ -461,7 +347,9 @@ export default function StagesAdmin() {
               })}
               className="bg-orange-100 hover:bg-orange-200 text-orange-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-orange-300"
             >
-              {getIcon('📧')}
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
               Notifier
             </button>
             
@@ -470,7 +358,9 @@ export default function StagesAdmin() {
               onClick={() => handleDelete(stage)}
               className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-red-300"
             >
-              {getIcon('🗑️')}
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
               Supprimer
             </button>
           </div>
@@ -507,7 +397,10 @@ export default function StagesAdmin() {
       {/* En-tête avec bouton d'assignation et recherche */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
         <div className="flex items-center gap-3">
-          {getIcon('🎓', true)}
+          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
           <h1 className="text-2xl font-bold text-gray-800">Gestion des Stages</h1>
         </div>
         
@@ -522,7 +415,9 @@ export default function StagesAdmin() {
               className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg w-full sm:w-80 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
             <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
-              {getIcon('🔍')}
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
             </div>
           </div>
 
@@ -536,7 +431,9 @@ export default function StagesAdmin() {
                 : 'bg-gray-600 hover:bg-gray-700 text-white'
             }`}
           >
-            {getIcon('👥')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+            </svg>
             Assigner encadreur
           </button>
         </div>
@@ -546,7 +443,9 @@ export default function StagesAdmin() {
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('📊')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
             Total stages
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.total}</div>
@@ -554,7 +453,9 @@ export default function StagesAdmin() {
         
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('⏳')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             En attente
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.enAttente}</div>
@@ -562,7 +463,9 @@ export default function StagesAdmin() {
         
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('✅')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             Confirmés
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.confirmes}</div>
@@ -570,7 +473,9 @@ export default function StagesAdmin() {
         
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('❌')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             Rejetés
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.rejetes}</div>
@@ -578,7 +483,9 @@ export default function StagesAdmin() {
         
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('👥')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+            </svg>
             Sans encadreur
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.sansEncadreur}</div>
@@ -589,11 +496,31 @@ export default function StagesAdmin() {
       <div className="bg-white rounded-lg p-1 mb-6 border border-gray-200 shadow-sm">
         <div className="flex flex-wrap gap-1">
           {[
-            { key: 'tous', label: 'Tous les stages', count: stats.total, icon: '📊' },
-            { key: 'en-attente', label: 'En attente', count: stats.enAttente, icon: '⏳' },
-            { key: 'confirmes', label: 'Confirmés', count: stats.confirmes, icon: '✅' },
-            { key: 'rejetes', label: 'Rejetés', count: stats.rejetes, icon: '❌' },
-            { key: 'sans-encadreur', label: 'Sans encadreur', count: stats.sansEncadreur, icon: '👥' }
+            { key: 'tous', label: 'Tous les stages', count: stats.total, icon: (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+              </svg>
+            )},
+            { key: 'en-attente', label: 'En attente', count: stats.enAttente, icon: (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            )},
+            { key: 'confirmes', label: 'Confirmés', count: stats.confirmes, icon: (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            )},
+            { key: 'rejetes', label: 'Rejetés', count: stats.rejetes, icon: (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            )},
+            { key: 'sans-encadreur', label: 'Sans encadreur', count: stats.sansEncadreur, icon: (
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+              </svg>
+            )}
           ].map(tab => (
             <button
               key={tab.key}
@@ -604,7 +531,7 @@ export default function StagesAdmin() {
                   : 'text-gray-600 hover:bg-gray-100'
               } font-medium flex items-center justify-center gap-2`}
             >
-              {getIcon(tab.icon)}
+              {tab.icon}
               {tab.label}
               <span className={`px-2 py-1 rounded-full text-xs font-bold ${
                 activeTab === tab.key ? 'bg-white bg-opacity-20' : 'bg-gray-200'
@@ -620,7 +547,9 @@ export default function StagesAdmin() {
       {activeTab !== 'tous' && (
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-6 flex items-center gap-3">
           <div className="text-gray-600">
-            {getIcon('🔍')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
           </div>
           <div>
             <strong className="text-gray-800">
@@ -638,7 +567,9 @@ export default function StagesAdmin() {
             onClick={() => setActiveTab('tous')}
             className="ml-auto border border-gray-600 text-gray-600 px-3 py-1 rounded text-sm font-medium hover:bg-gray-600 hover:text-white transition-colors flex items-center gap-1"
           >
-            {getIcon('✕')}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
             Supprimer le filtre
           </button>
         </div>
@@ -647,25 +578,27 @@ export default function StagesAdmin() {
       {/* Modal d'assignation d'encadreur */}
       {assignForm.show && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[90vh] overflow-hidden">
+          <div className="bg-white rounded-lg shadow-xl w-full max-w-4xl">
             {/* En-tête du modal */}
             <div className="bg-gray-600 text-white px-6 py-4">
               <div className="flex justify-between items-center">
                 <h2 className="text-xl font-semibold flex items-center gap-2">
-                  {getIcon('👥')}
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                  </svg>
                   Assigner un encadreur
                 </h2>
                 <button
                   onClick={() => setAssignForm({ show: false, stageId: "", encadreurId: "" })}
                   className="text-white hover:text-gray-200 text-2xl font-bold"
                 >
-                  {getIcon('✕')}
+                  ×
                 </button>
               </div>
             </div>
 
             {/* Contenu du modal */}
-            <div className="p-6 overflow-y-auto max-h-[calc(90vh-80px)]">
+            <div className="p-6">
               <form onSubmit={handleAssignEncadreur} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
@@ -738,14 +671,16 @@ export default function StagesAdmin() {
             <div className="bg-gray-600 text-white px-6 py-4">
               <div className="flex justify-between items-center">
                 <h2 className="text-xl font-semibold flex items-center gap-2">
-                  {getIcon('📧')}
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                  </svg>
                   Envoyer une notification
                 </h2>
                 <button
                   onClick={() => setNotificationForm({ show: false, userId: "", message: "" })}
                   className="text-white hover:text-gray-200 text-2xl font-bold"
                 >
-                  {getIcon('✕')}
+                  ×
                 </button>
               </div>
             </div>
@@ -789,7 +724,9 @@ export default function StagesAdmin() {
       {filteredStages.length > 0 && (
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="text-gray-600 text-sm flex items-center gap-2">
-            {getIcon('📊')}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
             Affichage de {indexOfFirstStage + 1} à {Math.min(indexOfLastStage, filteredStages.length)} sur {filteredStages.length} stage(s)
           </div>
           
@@ -803,7 +740,9 @@ export default function StagesAdmin() {
                   : 'bg-white text-gray-700 hover:bg-gray-50'
               }`}
             >
-              {getIcon('◀')}
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
               Précédent
             </button>
 
@@ -833,29 +772,16 @@ export default function StagesAdmin() {
               }`}
             >
               Suivant
-              {getIcon('▶')}
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
             </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">Stages par page:</span>
-            <select
-              value={stagesPerPage}
-              onChange={(e) => setCurrentPage(1)}
-              className="px-2 py-1 border border-gray-300 rounded text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value={5}>5</option>
-              <option value={10}>10</option>
-              <option value={15}>15</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-            </select>
           </div>
         </div>
       )}
 
       {/* Tableau des stages */}
-      <div className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-lg border border-gray-200 shadow-sm">
         {filteredStages.length === 0 ? (
           <div className="text-center py-10 text-gray-500">
             {searchTerm || activeTab !== 'tous' 
@@ -864,7 +790,7 @@ export default function StagesAdmin() {
             }
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div>
             <table className="w-full">
               <thead>
                 <tr className="bg-gray-600 text-white">

@@ -11,94 +11,12 @@ export default function Attestations() {
 
   // États pour la pagination
   const [currentPage, setCurrentPage] = useState(1);
-  const [attestationsPerPage] = useState(10);
+  const [attestationsPerPage] = useState(5);
 
   const [form, setForm] = useState({
     typeAttestation: "Travail",
     contenu: ""
   });
-
-  // Fonction pour générer les icônes Tailwind
-  const getIcon = (iconName, isLarge = false) => {
-    const iconClass = `w-5 h-5 ${isLarge ? 'w-6 h-6' : ''}`;
-    
-    switch(iconName) {
-      case '📄': // Attestations
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-        );
-      case '🔍': // Recherche
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-          </svg>
-        );
-      case '➕': // Ajouter
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-          </svg>
-        );
-      case '✅': // Approuver
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
-      case '📥': // Télécharger
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-          </svg>
-        );
-      case '🗑️': // Supprimer
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-          </svg>
-        );
-      case '📊': // Statistiques
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-        );
-      case '⏳': // En attente
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
-      case '❌': // Rejeté
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        );
-      case '◀': // Précédent
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        );
-      case '▶': // Suivant
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        );
-      case '✕': // Fermer
-        return (
-          <svg className={iconClass} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        );
-      default:
-        return <span className={iconClass}>•</span>;
-    }
-  };
 
   // Filtrer les attestations par statut et recherche
   const getFilteredAttestations = () => {
@@ -164,20 +82,15 @@ export default function Attestations() {
     try {
       let endpoint;
       
-      // CORRECTION : URLs sans /api car déjà inclus dans axiosConfig
       if (userRole === "ADMIN_RH") {
-        endpoint = "/attestations/historique";      // Pour l'admin
+        endpoint = "/attestations/historique";
       } else {
-        endpoint = "/attestations/mes-attestations"; // Pour salarié/stagiaire
+        endpoint = "/attestations/mes-attestations";
       }
       
-      console.log("🔄 Appel API:", endpoint);
       const response = await api.get(endpoint);
-      console.log("✅ Données reçues:", response.data);
-      
       setAttestations(response.data);
     } catch (error) {
-      console.error("❌ Erreur détaillée:", error.response?.data || error.message);
       alert("Erreur lors du chargement des attestations");
     } finally {
       setLoading(false);
@@ -213,7 +126,6 @@ export default function Attestations() {
     }
 
     try {
-      // CORRECTION : URLs sans /api
       let endpoint = "/attestations/salarie/demande";
       if (userRole === "STAGIAIRE") {
         endpoint = "/attestations/stagiaire/demande";
@@ -224,7 +136,6 @@ export default function Attestations() {
       resetForm();
       fetchAttestations();
     } catch (error) {
-      console.error("Erreur:", error);
       alert(error.response?.data?.message || "Erreur lors de la création de la demande");
     }
   };
@@ -232,12 +143,10 @@ export default function Attestations() {
   // Générer une attestation (ADMIN_RH)
   const genererAttestation = async (id) => {
     try {
-      // CORRECTION : URL sans /api
       await api.put(`/attestations/generer/${id}`);
       alert("Attestation générée avec succès");
       fetchAttestations();
     } catch (error) {
-      console.error("Erreur génération:", error);
       alert("Erreur lors de la génération de l'attestation");
     }
   };
@@ -245,7 +154,6 @@ export default function Attestations() {
   // Télécharger une attestation en PDF
   const telechargerAttestationPDF = async (id) => {
     try {
-      // CORRECTION : URL sans /api
       const response = await api.get(`/pdf/attestations/${id}`, {
         responseType: 'blob'
       });
@@ -260,8 +168,6 @@ export default function Attestations() {
       window.URL.revokeObjectURL(url);
       
     } catch (error) {
-      console.error("Erreur téléchargement PDF:", error);
-      // Fallback sur le téléchargement texte si le PDF n'est pas disponible
       telechargerAttestationTexte(id);
     }
   };
@@ -269,7 +175,6 @@ export default function Attestations() {
   // Télécharger une attestation en texte (fallback)
   const telechargerAttestationTexte = async (id) => {
     try {
-      // CORRECTION : URL sans /api
       const response = await api.get(`/attestations/download/${id}`, {
         responseType: 'blob'
       });
@@ -284,7 +189,6 @@ export default function Attestations() {
       window.URL.revokeObjectURL(url);
       
     } catch (error) {
-      console.error("Erreur téléchargement texte:", error);
       alert("Erreur lors du téléchargement de l'attestation");
     }
   };
@@ -296,12 +200,10 @@ export default function Attestations() {
     }
 
     try {
-      // CORRECTION : URL sans /api
       await api.delete(`/attestations/${attestation._id}`);
       alert("Demande d'attestation supprimée avec succès");
       fetchAttestations();
     } catch (error) {
-      console.error("Erreur suppression:", error);
       alert("Erreur lors de la suppression de la demande");
     }
   };
@@ -376,7 +278,9 @@ export default function Attestations() {
               </div>
               {attestation.user?.poste && (
                 <div className="mt-1 flex items-center gap-1">
-                  {getIcon('📝')}
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
                   {attestation.user.poste}
                 </div>
               )}
@@ -423,7 +327,9 @@ export default function Attestations() {
                 onClick={() => genererAttestation(attestation._id)}
                 className="bg-green-100 hover:bg-green-200 text-green-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-green-300"
               >
-                {getIcon('✅')}
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
                 Approuver
               </button>
             )}
@@ -434,7 +340,9 @@ export default function Attestations() {
                 onClick={() => telechargerAttestationPDF(attestation._id)}
                 className="bg-green-200 hover:bg-green-200 text-green-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-green-300"
               >
-                {getIcon('📥')}
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
                 PDF
               </button>
             )}
@@ -445,7 +353,9 @@ export default function Attestations() {
                 onClick={() => handleDelete(attestation)}
                 className="bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded text-sm flex items-center gap-1 transition-colors border border-red-300"
               >
-                {getIcon('🗑️')}
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
                 Supprimer
               </button>
             )}
@@ -474,7 +384,9 @@ export default function Attestations() {
       {/* En-tête avec bouton d'ajout et recherche */}
       <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-6">
         <div className="flex items-center gap-3">
-          {getIcon('📄', true)}
+          <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
           <h1 className="text-2xl font-bold text-gray-800">Gestion des Attestations</h1>
         </div>
         
@@ -489,7 +401,9 @@ export default function Attestations() {
               className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg w-full sm:w-80 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
             />
             <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
-              {getIcon('🔍')}
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
             </div>
           </div>
 
@@ -499,7 +413,9 @@ export default function Attestations() {
               onClick={handleAddAttestation}
               className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-medium flex items-center gap-2 transition-colors shadow-sm"
             >
-              {getIcon('➕')}
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+              </svg>
               Nouvelle demande
             </button>
           )}
@@ -510,7 +426,9 @@ export default function Attestations() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('📊')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
             Total demandes
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.total}</div>
@@ -518,7 +436,9 @@ export default function Attestations() {
         
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('⏳')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             En attente
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.enAttente}</div>
@@ -526,7 +446,9 @@ export default function Attestations() {
         
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('✅')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             Approuvées
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.approuvees}</div>
@@ -534,7 +456,9 @@ export default function Attestations() {
         
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
           <div className="text-sm text-gray-600 flex items-center gap-2">
-            {getIcon('❌')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
             Rejetées
           </div>
           <div className="text-2xl font-bold text-gray-800">{stats.rejetees}</div>
@@ -545,10 +469,10 @@ export default function Attestations() {
       <div className="bg-white rounded-lg p-1 mb-6 border border-gray-200 shadow-sm">
         <div className="flex flex-wrap gap-1">
           {[
-            { key: 'tous', label: 'Toutes les attestations', count: stats.total, icon: '📊' },
-            { key: 'en-attente', label: 'En attente', count: stats.enAttente, icon: '⏳' },
-            { key: 'approuvees', label: 'Approuvées', count: stats.approuvees, icon: '✅' },
-            { key: 'rejetees', label: 'Rejetées', count: stats.rejetees, icon: '❌' }
+            { key: 'tous', label: 'Toutes les attestations', count: stats.total },
+            { key: 'en-attente', label: 'En attente', count: stats.enAttente },
+            { key: 'approuvees', label: 'Approuvées', count: stats.approuvees },
+            { key: 'rejetees', label: 'Rejetées', count: stats.rejetees }
           ].map(tab => (
             <button
               key={tab.key}
@@ -559,7 +483,6 @@ export default function Attestations() {
                   : 'text-gray-600 hover:bg-gray-100'
               } font-medium flex items-center justify-center gap-2`}
             >
-              {getIcon(tab.icon)}
               {tab.label}
               <span className={`px-2 py-1 rounded-full text-xs font-bold ${
                 activeTab === tab.key ? 'bg-white bg-opacity-20' : 'bg-gray-200'
@@ -575,7 +498,9 @@ export default function Attestations() {
       {activeTab !== 'tous' && (
         <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-6 flex items-center gap-3">
           <div className="text-gray-600">
-            {getIcon('🔍')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
           </div>
           <div>
             <strong className="text-gray-800">
@@ -592,7 +517,9 @@ export default function Attestations() {
             onClick={() => setActiveTab('tous')}
             className="ml-auto border border-gray-600 text-gray-600 px-3 py-1 rounded text-sm font-medium hover:bg-gray-600 hover:text-white transition-colors flex items-center gap-1"
           >
-            {getIcon('✕')}
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
             Supprimer le filtre
           </button>
         </div>
@@ -606,14 +533,18 @@ export default function Attestations() {
             <div className="bg-gray-600 text-white px-6 py-4">
               <div className="flex justify-between items-center">
                 <h2 className="text-xl font-semibold flex items-center gap-2">
-                  {getIcon('➕')}
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+                  </svg>
                   Nouvelle demande d'attestation
                 </h2>
                 <button
                   onClick={resetForm}
-                  className="text-white hover:text-gray-200 text-2xl font-bold"
+                  className="text-white hover:text-gray-200"
                 >
-                  {getIcon('✕')}
+                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                  </svg>
                 </button>
               </div>
             </div>
@@ -687,7 +618,9 @@ export default function Attestations() {
       {filteredAttestations.length > 0 && (
         <div className="bg-white p-4 rounded-lg border border-gray-200 shadow-sm mb-6 flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="text-gray-600 text-sm flex items-center gap-2">
-            {getIcon('📊')}
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+            </svg>
             Affichage de {indexOfFirstAttestation + 1} à {Math.min(indexOfLastAttestation, filteredAttestations.length)} sur {filteredAttestations.length} attestation(s)
           </div>
           
@@ -701,7 +634,9 @@ export default function Attestations() {
                   : 'bg-white text-gray-700 hover:bg-gray-50'
               }`}
             >
-              {getIcon('◀')}
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
               Précédent
             </button>
 
@@ -731,23 +666,10 @@ export default function Attestations() {
               }`}
             >
               Suivant
-              {getIcon('▶')}
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
             </button>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-600">Attestations par page:</span>
-            <select
-              value={attestationsPerPage}
-              onChange={(e) => setCurrentPage(1)}
-              className="px-2 py-1 border border-gray-300 rounded text-sm bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value={5}>5</option>
-              <option value={10}>10</option>
-              <option value={15}>15</option>
-              <option value={20}>20</option>
-              <option value={50}>50</option>
-            </select>
           </div>
         </div>
       )}
