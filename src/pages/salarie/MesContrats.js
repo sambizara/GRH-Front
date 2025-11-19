@@ -80,6 +80,18 @@ export default function MesContrats() {
     }
   };
 
+  const getCategorieColor = (categorie) => {
+    switch(categorie) {
+      case 'Cadre': return '#8e44ad';
+      case 'Technicien': return '#3498db';
+      case 'Employé': return '#2ecc71';
+      case 'Ouvrier': return '#e67e22';
+      case 'Contractuel': return '#f39c12';
+      case 'Stagiaire': return '#95a5a6';
+      default: return '#7f8c8d';
+    }
+  };
+
   const formatDate = (dateString) => {
     if (!dateString) return "Non définie";
     
@@ -98,17 +110,6 @@ export default function MesContrats() {
     } catch (error) {
       return "Date invalide";
     }
-  };
-
-  const formatSalaire = (salaire) => {
-    if (!salaire || isNaN(salaire)) return "Non défini";
-    
-    return new Intl.NumberFormat('mg-MG', {
-      style: 'currency',
-      currency: 'MGA',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(salaire);
   };
 
   const getDureeContrat = (dateDebut, dateFin) => {
@@ -247,15 +248,21 @@ export default function MesContrats() {
                       >
                         {contrat.statut}
                       </span>
+                      <span 
+                        className="px-3 py-1 rounded-full text-xs font-semibold text-white"
+                        style={{ backgroundColor: getCategorieColor(contrat.categorie) }}
+                      >
+                        {contrat.categorie || "Non définie"}
+                      </span>
                     </div>
                   </div>
                   
                   <div className="text-right">
-                    <div className="text-2xl font-bold text-green-600">
-                      {formatSalaire(contrat.salaire)}
+                    <div className="text-2xl font-bold text-purple-600">
+                      {contrat.categorie || "Non définie"}
                     </div>
                     <div className="text-sm text-gray-500 mt-1">
-                      Salaire {contrat.typeContrat === 'Stage' ? 'stage' : 'mensuel'}
+                      Catégorie professionnelle
                     </div>
                   </div>
                 </div>
@@ -357,7 +364,7 @@ export default function MesContrats() {
 
           {/* Statistiques */}
           <div className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-blue-500 text-white p-4 rounded-lg">
+            <div className="bg-gray-500 text-white p-4 rounded-lg">
               <div className="text-sm opacity-90">Total contrats</div>
               <div className="text-2xl font-bold">{contrats.length}</div>
             </div>
@@ -376,10 +383,10 @@ export default function MesContrats() {
               </div>
             </div>
 
-            <div className="bg-gray-500 text-white p-4 rounded-lg">
-              <div className="text-sm opacity-90">Masse salariale</div>
+            <div className="bg-purple-500 text-white p-4 rounded-lg">
+              <div className="text-sm opacity-90">Catégories</div>
               <div className="text-lg font-bold">
-                {formatSalaire(contrats.reduce((total, c) => total + (c.salaire || 0), 0))}
+                {new Set(contrats.map(c => c.categorie)).size}
               </div>
             </div>
           </div>
