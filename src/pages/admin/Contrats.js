@@ -37,13 +37,23 @@ export default function Contrats() {
   const [form, setForm] = useState({
     user: "",
     typeContrat: "CDI",
+    categorie: "",
     dateDebut: new Date().toISOString().split('T')[0],
     dateFin: "",
     statut: "Actif",
     poste: "",
-    salaire: "",
     service: ""
   });
+
+  // Options pour les catégories
+  const categoriesOptions = [
+    "Cadre",
+    "Technicien", 
+    "Employé",
+    "Ouvrier",
+    "Contractuel",
+    "Stagiaire"
+  ];
 
   // Fonctions de filtrage et pagination
   const getFilteredContrats = () => {
@@ -54,7 +64,8 @@ export default function Contrats() {
         contrat.user?.matricule?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contrat.typeContrat?.toLowerCase().includes(searchTerm.toLowerCase()) ||
         contrat.statut?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        contrat.poste?.toLowerCase().includes(searchTerm.toLowerCase());
+        contrat.poste?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        contrat.categorie?.toLowerCase().includes(searchTerm.toLowerCase());
 
       const matchesType = !filters.typeContrat || contrat.typeContrat === filters.typeContrat;
       const matchesStatut = !filters.statut || contrat.statut === filters.statut;
@@ -286,11 +297,11 @@ export default function Contrats() {
     setForm({
       user: "",
       typeContrat: "CDI",
+      categorie: "",
       dateDebut: new Date().toISOString().split('T')[0],
       dateFin: "",
       statut: "Actif",
       poste: "",
-      salaire: "",
       service: ""
     });
     setEditingContrat(null);
@@ -307,8 +318,8 @@ export default function Contrats() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!form.user || !form.typeContrat || !form.dateDebut || !form.service) {
-      alert("Veuillez remplir tous les champs obligatoires (Utilisateur, Type de contrat, Date de début et Service)");
+    if (!form.user || !form.typeContrat || !form.categorie || !form.dateDebut || !form.service) {
+      alert("Veuillez remplir tous les champs obligatoires (Utilisateur, Type de contrat, Catégorie, Date de début et Service)");
       return;
     }
 
@@ -327,19 +338,8 @@ export default function Contrats() {
       }
     }
 
-    if (form.typeContrat !== "Stage") {
-      if (!form.salaire) {
-        alert("Le salaire est obligatoire pour ce type de contrat");
-        return;
-      }
-      if (!form.poste) {
-        alert("Le poste est obligatoire pour ce type de contrat");
-        return;
-      }
-    }
-
-    if (form.salaire && form.salaire < 0) {
-      alert("Le salaire ne peut pas être négatif");
+    if (form.typeContrat !== "Stage" && !form.poste) {
+      alert("Le poste est obligatoire pour ce type de contrat");
       return;
     }
 
@@ -347,11 +347,11 @@ export default function Contrats() {
       const contratData = {
         user: form.user,
         typeContrat: form.typeContrat,
+        categorie: form.categorie,
         dateDebut: form.dateDebut,
         dateFin: form.typeContrat === "CDI" ? null : form.dateFin,
         statut: form.statut,
         poste: form.typeContrat === "Stage" ? undefined : form.poste,
-        salaire: form.typeContrat === "Stage" ? undefined : parseFloat(form.salaire),
         service: form.service
       };
 
@@ -400,11 +400,11 @@ export default function Contrats() {
     setForm({
       user: contrat.user?._id || "",
       typeContrat: contrat.typeContrat,
+      categorie: contrat.categorie || "",
       dateDebut: formatDateForInput(contrat.dateDebut),
       dateFin: formatDateForInput(contrat.dateFin),
       statut: contrat.statut,
       poste: contrat.poste || "",
-      salaire: contrat.salaire || "",
       service: contrat.service?._id || contrat.service || ""
     });
     setShowModal(true);
@@ -615,6 +615,24 @@ export default function Contrats() {
                 </div>
 
                 <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Catégorie *</label>
+                  <select
+                    name="categorie"
+                    value={form.categorie}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-gray-500"
+                  >
+                    <option value="">Sélectionner une catégorie</option>
+                    {categoriesOptions.map(categorie => (
+                      <option key={categorie} value={categorie}>
+                        {categorie}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">Poste *</label>
                   <select
                     name="poste"
@@ -672,6 +690,7 @@ export default function Contrats() {
                     <option value="CDI">CDI</option>
                     <option value="CDD">CDD</option>
                     <option value="Alternance">Alternance</option>
+                    <option value="Stage">Stage</option>
                   </select>
                 </div>
 
@@ -719,21 +738,6 @@ export default function Contrats() {
                     <option value="Terminé">Terminé</option>
                     <option value="Suspendu">Suspendu</option>
                   </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">Salaire (MGA) *</label>
-                  <input
-                    type="number"
-                    name="salaire"
-                    value={form.salaire}
-                    onChange={handleInputChange}
-                    required={form.typeContrat !== "Stage"}
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gray-500 focus:border-gray-500"
-                  />
                 </div>
 
                 <div className="md:col-span-2 lg:col-span-3 flex justify-end gap-3 pt-4 border-t border-gray-200">
@@ -1245,10 +1249,10 @@ export default function Contrats() {
                 <tr className="bg-gray-600 text-white">
                   <th className="px-4 py-3 text-left text-sm font-semibold">Utilisateur</th>
                   <th className="px-4 py-3 text-left text-sm font-semibold">Poste</th>
+                  <th className="px-4 py-3 text-left text-sm font-semibold">Catégorie</th>
                   <th className="px-4 py-3 text-left text-sm font-semibold">Type</th>
                   <th className="px-4 py-3 text-left text-sm font-semibold">Date début</th>
                   <th className="px-4 py-3 text-left text-sm font-semibold">Date fin</th>
-                  <th className="px-4 py-3 text-left text-sm font-semibold">Salaire</th>
                   <th className="px-4 py-3 text-left text-sm font-semibold">Statut</th>
                   <th className="px-4 py-3 text-center text-sm font-semibold">Actions</th>
                 </tr>
@@ -1301,6 +1305,12 @@ export default function Contrats() {
                       </td>
 
                       <td className="px-4 py-3">
+                        <span className="inline-block px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">
+                          {contrat.categorie || "Non définie"}
+                        </span>
+                      </td>
+
+                      <td className="px-4 py-3">
                         <span className={`inline-block px-3 py-1 rounded-full text-xs font-semibold text-white ${
                           contrat.typeContrat === "CDI" ? 'bg-gray-500' :
                           contrat.typeContrat === "CDD" ? 'bg-yellow-500' : 'bg-purple-500'
@@ -1315,10 +1325,6 @@ export default function Contrats() {
                       
                       <td className="px-4 py-3 text-gray-600">
                         {contrat.dateFin ? new Date(contrat.dateFin).toLocaleDateString('fr-FR') : "-"}
-                      </td>
-                      
-                      <td className="px-4 py-3 font-semibold text-green-600">
-                        {contrat.salaire ? `${contrat.salaire.toLocaleString('fr-FR')} MGA` : "-"}
                       </td>
                       
                       <td className="px-4 py-3">

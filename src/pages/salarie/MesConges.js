@@ -673,7 +673,7 @@ export default function MesConges() {
                   </div>
                   <div>
                     <h4 className="font-semibold text-gray-800 mb-1">Congés Annuels</h4>
-                    <p className="text-gray-500 text-sm">Solde annuel</p>
+                    <p className="text-gray-500 text-sm"> 2.5 jours par mois accumulés</p>
                   </div>
                 </div>
                 <div className="bg-white rounded-lg p-4 border border-gray-200">
@@ -684,7 +684,7 @@ export default function MesConges() {
                     </span>
                   </div>
                   <div className="text-xs text-gray-500 mt-2">
-                    Sur 30 jours annuels
+                     2.5 jours par mois accumulés
                   </div>
                 </div>
               </div>
